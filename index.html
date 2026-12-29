@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Lab（ユアラブ） | 完全無料・Your Lab診断書付き 総合診断ポータル</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Serif+JP:wght@500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+            serif: ['"Noto Serif JP"', 'serif'],
+          },
+          colors: {
+            indigoAccent: '#4f46e5',
+            goldAccent: '#d97706',
+            goldSoft: '#fef3c7',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Your Lab診断書フレーム */
+    .certificate-frame {
+      background: linear-gradient(135deg, #ffffff 0%, #fffdf8 100%);
+      border: 1px solid #fcd34d;
+      box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.08), inset 0 0 0 6px #ffffff, inset 0 0 0 7px #fde68a;
+      position: relative;
+    }
+    .certificate-badge {
+      background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+    }
+    /* 印刷用スタイル */
+    @media print {
+      body * { visibility: hidden; }
+      #print-target, #print-target * { visibility: visible; }
+      #print-target {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+        margin: 0 !important;
+      }
+      .no-print { display: none !important; }
+    }
+    #toast { transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+    .nav-tab.active {
+      color: #4f46e5;
+      border-bottom-color: #4f46e5;
+    }
+    .fade-in { animation: fadeIn 0.28s ease-out forwards; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tarot-card { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+    .tarot-card:hover { transform: translateY(-4px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ヘッダー & 5タブナビゲーション -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 no-print">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-16">
+        <!-- ロゴ -->
+        <button onclick="navigate('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-white via-sky-50 to-purple-50 border border-sky-200/80 flex items-center justify-center shadow-sm group-hover:shadow-md group-hover:border-sky-300 transition-all">
+            <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="url(#yourlab-logo-grad)" stroke-linecap="round" stroke-linejoin="round">
+              <defs>
+                <linearGradient id="yourlab-logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="15%" stop-color="#38bdf8" />
+                  <stop offset="55%" stop-color="#a855f7" />
+                  <stop offset="100%" stop-color="#ec4899" />
+                </linearGradient>
+              </defs>
+              <!-- 地球をイメージした斜めの楕円（外枠のみ） -->
+              <g transform="rotate(-18 14 14)">
+                <ellipse cx="14" cy="14" rx="11.5" ry="7.8" stroke-width="2" />
+              </g>
+              <!-- 中央の「Y」 -->
+              <path d="M10.2 9.2 L14 14.4 L17.8 9.2 M14 14.4 L14 19.6" stroke-width="2.2" />
+            </svg>
+          </div>
+          <div>
+            <span class="font-bold tracking-tight text-xl leading-none block" style="background: linear-gradient(90deg, #38bdf8 0%, #38bdf8 15%, #a855f7 55%, #ec4899 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">Your Lab</span>
+          </div>
+        </button>
+
+        <!-- デスクトップナビゲーション -->
+        <nav class="hidden md:flex items-center gap-1 h-16">
+          <button onclick="navigate('home')" data-nav="home" class="nav-tab px-3.5 h-full border-b-2 border-transparent text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-1.5">
+            トップ / マイページ
+            <span id="nav-badge-count" class="text-[10px] bg-[#4f46e5] text-white px-1.5 py-0.5 leading-none rounded-full font-semibold">0/3</span>
+          </button>
+          <button onclick="navigate('iq')" data-nav="iq" class="nav-tab px-3.5 h-full border-b-2 border-transparent text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">IQテスト</button>
+          <button onclick="navigate('personality')" data-nav="personality" class="nav-tab px-3.5 h-full border-b-2 border-transparent text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">16タイプ性格診断</button>
+          <button onclick="navigate('fortune')" data-nav="fortune" class="nav-tab px-3.5 h-full border-b-2 border-transparent text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">総合占い</button>
+          <button onclick="navigate('stats')" data-nav="stats" class="nav-tab px-3.5 h-full border-b-2 border-transparent text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-1">
+            <svg class="w-4 h-4 text-[#d97706]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            統計データ
+          </button>
+        </nav>
+
+        <!-- モバイル右端ショートカット -->
+        <button onclick="navigate('stats')" class="md:hidden flex items-center gap-1 px-3 py-1.5 rounded-full bg-amber-50 text-[#d97706] border border-amber-200 text-xs font-semibold">
+          統計データ
+        </button>
+      </div>
+
+      <!-- モバイルタブ -->
+      <div class="flex md:hidden overflow-x-auto gap-1.5 pb-2.5 pt-0.5 -mx-1 px-1 no-scrollbar">
+        <button onclick="navigate('home')" data-nav-m="home" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700">トップ/マイページ <span id="nav-badge-count-mobile">0/3</span></button>
+        <button onclick="navigate('iq')" data-nav-m="iq" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700">IQテスト</button>
+        <button onclick="navigate('personality')" data-nav-m="personality" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700">16タイプ性格診断</button>
+        <button onclick="navigate('fortune')" data-nav-m="fortune" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700">総合占い</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-9">
+
+    <!-- ==================== 1. トップ / マイページ ==================== -->
+    <section id="view-home" class="fade-in">
+      <!-- ヒーロー -->
+      <div class="text-center max-w-4xl mx-auto mb-5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-[#4f46e5] text-xs font-semibold tracking-wide mb-2.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#4f46e5]"></span>
+          登録不要 / 完全無料 / 診断結果＆統計がすぐ分かる
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-slate-900 leading-tight">
+          Your Lab
+        </h1>
+        <p class="text-[11px] sm:text-xs font-medium tracking-[0.25em] text-slate-500 mt-0.5 leading-none">
+          ユアラブ
+        </p>
+      </div>
+
+      <!-- 3つの診断への導線カード -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-9">
+        <!-- IQ -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1 bg-[#4f46e5]"></div>
+          <div>
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-11 h-11 rounded-xl bg-indigo-50 text-[#4f46e5] flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+              </div>
+              <span id="home-badge-iq" class="hidden px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">完了済み</span>
+            </div>
+            <h2 class="text-base font-bold text-slate-900 mb-1.5">IQテスト</h2>
+            <p class="text-xs text-slate-600 leading-relaxed mb-4">
+              論理・空間・数理・言語の4領域から、あなたの知性の現在地と世界基準での立ち位置を測定します。
+            </p>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-500 mb-3 pt-2 border-t border-slate-100 flex justify-between">
+              <span>所要時間 約15分</span><span>全24問</span>
+            </div>
+            <button id="home-btn-iq" onclick="navigate('iq')" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-[#4f46e5] text-white text-xs font-semibold transition-colors">診断を始める</button>
+          </div>
+        </div>
+
+        <!-- 16タイプ -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1 bg-slate-800"></div>
+          <div>
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </div>
+              <span id="home-badge-personality" class="hidden px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">完了済み</span>
+            </div>
+            <h2 class="text-base font-bold text-slate-900 mb-1.5">16タイプ性格診断</h2>
+            <p class="text-xs text-slate-600 leading-relaxed mb-4">
+              40の質問から思考や行動の傾向を分析し、あなたの性格タイプと同じタイプの割合を明らかにします。
+            </p>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-500 mb-3 pt-2 border-t border-slate-100 flex justify-between">
+              <span>所要時間 約10分</span><span>全40問</span>
+            </div>
+            <button id="home-btn-personality" onclick="navigate('personality')" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-[#4f46e5] text-white text-xs font-semibold transition-colors">診断を始める</button>
+          </div>
+        </div>
+
+        <!-- 占い -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1 bg-[#d97706]"></div>
+          <div>
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-11 h-11 rounded-xl bg-amber-50 text-[#d97706] flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+              </div>
+              <span id="home-badge-fortune" class="hidden px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">完了済み</span>
+            </div>
+            <h2 class="text-base font-bold text-slate-900 mb-1.5">総合占い</h2>
+            <p class="text-xs text-slate-600 leading-relaxed mb-4">
+              数秘術・西洋占星術・タロットを組み合わせ、本質や運勢の流れと希少度を紐解きます。
+            </p>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-500 mb-3 pt-2 border-t border-slate-100 flex justify-between">
+              <span>所要時間 約2分</span><span>3占術統合</span>
+            </div>
+            <button id="home-btn-fortune" onclick="navigate('fortune')" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-[#d97706] text-white text-xs font-semibold transition-colors">診断を始める</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- マイページ統合セクション -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+          <div class="flex items-center gap-3.5">
+            <!-- 横から見た人の顔のシルエットタイル -->
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-white via-sky-50 to-cyan-100 border border-sky-200 shadow-sm flex items-center justify-center shrink-0">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="url(#yourlab-profile-grad)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="yourlab-profile-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#0ea5e9" />
+                    <stop offset="100%" stop-color="#4f46e5" />
+                  </linearGradient>
+                </defs>
+                <path d="M11.5 3C7.9 3 5.2 5.7 5.2 9.4c0 2.1.9 3.9 2.2 5.1.4.4.6.9.6 1.5V19c0 1.1.9 2 2 2h4.2c1.1 0 2-.9 2-2v-1.2h.9c1.1 0 2-.9 2-2v-.9l1.2-.5c.5-.2.7-.8.4-1.3l-1.5-2.6c-.1-.2-.2-.5-.2-.8 0-3.7-2.9-6.7-7.5-6.7z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-lg font-bold text-slate-900" id="mp-display-name">ゲストユーザー</h2>
+                <button onclick="toggleNicknameEdit()" class="text-xs text-[#4f46e5] hover:underline font-medium">編集</button>
+              </div>
+              <p class="text-xs text-slate-500">マイページ・統合診断プロフィール</p>
+            </div>
+          </div>
+          <div class="text-left sm:text-right">
+            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">診断書コンプリート率</div>
+            <div class="text-2xl font-bold text-[#4f46e5]" id="mp-completion-percent">0%</div>
+          </div>
+        </div>
+
+        <div id="mp-edit-box" class="hidden mb-5 p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex gap-2">
+          <input type="text" id="mp-nickname-input" placeholder="新しいニックネームを入力" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-sm outline-none focus:border-[#4f46e5]" />
+          <button onclick="saveNickname()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-semibold hover:bg-[#4f46e5]">保存</button>
+        </div>
+
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200 mb-6">
+          <div id="mp-completion-bar" class="h-full bg-gradient-to-r from-[#4f46e5] to-[#d97706] transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <!-- 統合ポートレート -->
+        <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 mb-6 relative overflow-hidden">
+          <div class="absolute top-0 right-0 -mt-6 -mr-6 w-32 h-32 rounded-full bg-indigo-500/20 blur-2xl"></div>
+          <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/10 text-[#fcd34d] text-[10px] font-semibold tracking-wider mb-2">INTEGRATED PORTRAIT</span>
+              <h3 class="text-base sm:text-lg font-bold mb-1" id="mp-summary-title">まだ診断が登録されていません</h3>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed" id="mp-summary-desc">
+                3つの診断を完了すると、知性・性格・運勢を掛け合わせた統合ポートレートがここに生成されます。
+              </p>
+            </div>
+            <button onclick="navigate('stats')" class="shrink-0 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold text-white transition-colors">
+              統計データで位置を見る →
+            </button>
+          </div>
+        </div>
+
+        <!-- 個別保存結果カード -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div class="rounded-xl border border-slate-200 p-4 flex flex-col justify-between bg-slate-50/50">
+            <div>
+              <div class="text-[11px] font-semibold text-[#4f46e5]">IQ TEST</div>
+              <div class="font-bold text-slate-900 text-sm mb-2">推定IQ診断書</div>
+              <div id="mp-card-iq" class="text-xs text-slate-500 mb-3">未完了</div>
+            </div>
+            <button onclick="openSavedCert('iq')" id="mp-btn-iq" class="w-full py-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 text-xs font-semibold">テストを受ける</button>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-4 flex flex-col justify-between bg-slate-50/50">
+            <div>
+              <div class="text-[11px] font-semibold text-slate-600">PERSONALITY</div>
+              <div class="font-bold text-slate-900 text-sm mb-2">16タイプ性格診断書</div>
+              <div id="mp-card-personality" class="text-xs text-slate-500 mb-3">未完了</div>
+            </div>
+            <button onclick="openSavedCert('personality')" id="mp-btn-personality" class="w-full py-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 text-xs font-semibold">診断を受ける</button>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-4 flex flex-col justify-between bg-slate-50/50">
+            <div>
+              <div class="text-[11px] font-semibold text-[#d97706]">FORTUNE</div>
+              <div class="font-bold text-slate-900 text-sm mb-2">総合占い診断書</div>
+              <div id="mp-card-fortune" class="text-xs text-slate-500 mb-3">未完了</div>
+            </div>
+            <button onclick="openSavedCert('fortune')" id="mp-btn-fortune" class="w-full py-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-800 text-xs font-semibold">占いを始める</button>
+          </div>
+        </div>
+
+        <!-- 履歴 -->
+        <div class="pt-4 border-t border-slate-100">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs font-bold text-slate-900">診断履歴（最新10件）</h3>
+            <button onclick="openResetModal()" class="text-xs text-rose-600 hover:text-rose-800 hover:underline font-medium">
+              診断データ・履歴をリセット
+            </button>
+          </div>
+          <div id="mp-history-list" class="space-y-1.5 text-xs text-slate-600">
+            <p class="text-slate-400">まだ履歴はありません。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. IQテスト画面 ==================== -->
+    <section id="view-iq" class="hidden fade-in">
+      <div id="iq-intro" class="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-7 sm:p-8 text-center shadow-sm">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 text-[#4f46e5] flex items-center justify-center mb-4">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-900 mb-2">IQテスト</h2>
+        <p class="text-slate-600 text-sm leading-relaxed mb-6">
+          論理・空間・数理・言語の4領域から、あなたの知性の現在地と世界基準での立ち位置を測定します。<br />
+          完了すると、世界分布におけるあなたの位置が分かる「Your Lab診断書」を発行します。
+        </p>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center mb-6">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><div class="text-sm font-bold text-[#4f46e5]">数列・数的</div><div class="text-[11px] text-slate-500">6問</div></div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><div class="text-sm font-bold text-[#4f46e5]">言語・類推</div><div class="text-[11px] text-slate-500">6問</div></div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><div class="text-sm font-bold text-[#4f46e5]">空間マトリクス</div><div class="text-[11px] text-slate-500">6問</div></div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><div class="text-sm font-bold text-[#4f46e5]">論理・命題</div><div class="text-[11px] text-slate-500">6問</div></div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+          <button onclick="startIQTest()" class="px-8 py-3 rounded-xl bg-[#4f46e5] hover:bg-indigo-700 text-white font-semibold text-sm transition-colors shadow-sm">
+            テストを開始する（約15分）
+          </button>
+          <button id="iq-show-saved-btn" onclick="renderIQCertificateFromStorage()" class="hidden px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition-colors">
+            前回のYour Lab診断書を見る
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-5">※本テストは自己分析・エンターテインメント用の参考値（SD15基準）であり、公式試験や医学的診断ではありません。</p>
+      </div>
+
+      <div id="iq-quiz" class="hidden max-w-2xl mx-auto">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500 mb-2">
+          <span id="iq-progress-text">問題 1 / 24</span>
+          <span class="flex items-center gap-1.5 font-mono bg-slate-900 text-white px-3 py-1 rounded-full text-xs">
+            <span>残り</span>
+            <span id="iq-timer" class="text-[#fcd34d] font-bold">15:00</span>
+          </span>
+        </div>
+        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mb-6">
+          <div id="iq-progress-bar" class="h-full bg-[#4f46e5] transition-all duration-300" style="width: 4%"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <span id="iq-category-badge" class="inline-flex items-center px-2.5 py-1 rounded-md bg-indigo-50 text-[#4f46e5] text-xs font-semibold"></span>
+            <span id="iq-qnum-badge" class="text-xs text-slate-400 font-mono">Q1</span>
+          </div>
+          <h3 id="iq-question-text" class="text-base sm:text-lg font-bold text-slate-900 mb-5 leading-relaxed"></h3>
+          <div id="iq-visual-container" class="hidden mb-6 p-4 bg-slate-50 rounded-xl border border-slate-200 flex justify-center items-center overflow-x-auto"></div>
+          <div id="iq-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6"></div>
+
+          <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+            <button onclick="prevIQQuestion()" id="iq-prev-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-40">← 前の問題</button>
+            <button onclick="nextIQQuestion()" id="iq-next-btn" class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-[#4f46e5] text-white text-sm font-semibold disabled:opacity-40">次の問題 →</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="iq-result" class="hidden max-w-3xl mx-auto"></div>
+    </section>
+
+    <!-- ==================== 3. 16タイプ性格診断画面 ==================== -->
+    <section id="view-personality" class="hidden fade-in">
+      <div id="p-intro" class="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-7 sm:p-8 text-center shadow-sm">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-800 flex items-center justify-center mb-4">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-900 mb-2">16タイプ性格診断</h2>
+        <p class="text-slate-600 text-sm leading-relaxed mb-6">
+          40の質問から思考や行動の傾向を分析し、あなたの性格タイプと同じタイプの割合を明らかにします。<br />
+          直感でテンポよく回答してください（何度でも新しい視点で診断できます）。
+        </p>
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+          <button onclick="startPersonalityTest()" class="px-8 py-3 rounded-xl bg-slate-900 hover:bg-[#4f46e5] text-white font-semibold text-sm transition-colors shadow-sm">
+            診断を開始する（約10分）
+          </button>
+          <button id="p-show-saved-btn" onclick="renderPersonalityCertificateFromStorage()" class="hidden px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition-colors">
+            前回のYour Lab診断書を見る
+          </button>
+        </div>
+      </div>
+
+      <div id="p-quiz" class="hidden max-w-2xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-500 mb-2">
+          <span id="p-progress-text">質問 1 / 40</span>
+          <span id="p-percent-text" class="font-mono font-bold text-slate-800">3%</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mb-6">
+          <div id="p-progress-bar" class="h-full bg-slate-900 transition-all duration-300" style="width: 3%"></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+          <div class="text-center mb-2"><span id="p-axis-hint" class="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">Your Lab Assessment</span></div>
+          <h3 id="p-question-text" class="text-lg sm:text-xl font-bold text-slate-900 text-center mb-8 min-h-[4rem] flex items-center justify-center leading-relaxed"></h3>
+          <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-2 px-1">
+            <span class="text-rose-600">全くそう思わない</span>
+            <span class="text-[#4f46e5]">非常にそう思う</span>
+          </div>
+          <div id="p-options" class="grid grid-cols-5 gap-2 sm:gap-4 mb-8"></div>
+          <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+            <button onclick="prevPersonalityQuestion()" id="p-prev-btn" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-40">← 戻る</button>
+            <button onclick="nextPersonalityQuestion()" id="p-next-btn" class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-[#4f46e5] text-white text-sm font-semibold disabled:opacity-40">次へ →</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="p-result" class="hidden max-w-3xl mx-auto"></div>
+    </section>
+
+    <!-- ==================== 4. 総合占い画面 ==================== -->
+    <section id="view-fortune" class="hidden fade-in">
+      <div id="f-form-card" class="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+        <div class="text-center mb-6">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-50 text-[#d97706] flex items-center justify-center mb-3">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+          </div>
+          <h2 class="text-2xl font-bold text-slate-900 mb-1">総合占い</h2>
+          <p class="text-slate-600 text-sm">数秘術・西洋占星術・タロットを組み合わせ、本質や運勢の流れと希少度を紐解きます。</p>
+        </div>
+        <div class="space-y-5">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">ニックネーム（任意）</label>
+            <input type="text" id="f-nickname" placeholder="例：アレックス" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-[#4f46e5] focus:ring-2 focus:ring-indigo-100 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">生年月日 <span class="text-rose-500">*</span></label>
+            <input type="date" id="f-birthdate" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-[#4f46e5] focus:ring-2 focus:ring-indigo-100 outline-none text-sm" />
+          </div>
+          <div class="pt-2">
+            <label class="block text-sm font-semibold text-slate-700 mb-2">本日のタロットを1枚引く <span class="text-rose-500">*</span></label>
+            <div class="grid grid-cols-3 gap-3 sm:gap-4">
+              <button type="button" onclick="drawTarot(0)" id="tarot-btn-0" class="tarot-card h-28 sm:h-32 rounded-xl border-2 border-[#fcd34d] bg-gradient-to-br from-slate-900 to-indigo-950 text-[#f59e0b] flex flex-col items-center justify-center shadow-sm">
+                <span class="text-2xl mb-1">✦</span><span class="text-[11px] font-serif tracking-widest">CARD I</span>
+              </button>
+              <button type="button" onclick="drawTarot(1)" id="tarot-btn-1" class="tarot-card h-28 sm:h-32 rounded-xl border-2 border-[#fcd34d] bg-gradient-to-br from-slate-900 to-indigo-950 text-[#f59e0b] flex flex-col items-center justify-center shadow-sm">
+                <span class="text-2xl mb-1">✦</span><span class="text-[11px] font-serif tracking-widest">CARD II</span>
+              </button>
+              <button type="button" onclick="drawTarot(2)" id="tarot-btn-2" class="tarot-card h-28 sm:h-32 rounded-xl border-2 border-[#fcd34d] bg-gradient-to-br from-slate-900 to-indigo-950 text-[#f59e0b] flex flex-col items-center justify-center shadow-sm">
+                <span class="text-2xl mb-1">✦</span><span class="text-[11px] font-serif tracking-widest">CARD III</span>
+              </button>
+            </div>
+            <p id="tarot-selected-label" class="text-xs text-center text-slate-500 mt-2">カードを1枚タップして啓示を受け取ってください</p>
+          </div>
+          <div class="pt-3 flex flex-col sm:flex-row gap-3">
+            <button onclick="generateFortune()" class="flex-1 py-3 px-6 rounded-xl bg-[#d97706] hover:bg-amber-700 text-white font-semibold text-sm transition-colors shadow-sm">Your Lab診断書を作成する</button>
+            <button id="f-show-saved-btn" onclick="renderFortuneCertificateFromStorage()" class="hidden py-3 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition-colors">前回の診断書</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="f-result" class="hidden max-w-3xl mx-auto"></div>
+    </section>
+
+    <!-- ==================== 5. 統計データ画面（新設） ==================== -->
+    <section id="view-stats" class="hidden fade-in">
+      <div class="mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[#d97706] text-[11px] font-semibold mb-1.5">STATISTICS OVERVIEW</span>
+            <h2 class="text-2xl font-bold text-slate-900">Your Lab 統計データ</h2>
+          </div>
+          <p class="text-[11px] text-slate-500 bg-white border border-slate-200 px-3 py-1.5 rounded-lg">
+            ※初期表示は一般的な分布をもとにした想定参考データです
+          </p>
+        </div>
+      </div>
+
+      <!-- ① IQテスト統計 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">① IQテスト：世界想定IQ分布（平均100・SD15）</h3>
+            <p class="text-xs text-slate-500">正規分布カーブおよびスコア帯別の人口割合ヒストグラム</p>
+          </div>
+          <div id="stats-iq-user-badge" class="text-xs font-semibold text-slate-500"></div>
+        </div>
+        <div id="stats-iq-bell" class="mb-6 p-3 sm:p-4 bg-slate-50 rounded-xl border border-slate-100"></div>
+        <div id="stats-iq-hist" class="grid grid-cols-6 gap-2 sm:gap-3 items-end h-36 pt-4 border-t border-slate-100"></div>
+      </div>
+
+      <!-- ② 16タイプ性格診断統計 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">② 16タイプ性格診断：全16タイプの想定割合</h3>
+            <p class="text-xs text-slate-500">ご自身のタイプがある場合、インディゴ＋ゴールドでハイライト表示されます</p>
+          </div>
+          <div id="stats-p-user-badge" class="text-xs font-semibold text-slate-500"></div>
+        </div>
+        <div id="stats-p-bars" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3"></div>
+      </div>
+
+      <!-- ③ 総合占い統計 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">③ 総合占い：ライフパスナンバー想定出現割合 & 12星座概要</h3>
+            <p class="text-xs text-slate-500">1〜9およびマスターナンバー（11, 22, 33）の理論的・想定出現分布</p>
+          </div>
+          <div id="stats-f-user-badge" class="text-xs font-semibold text-slate-500"></div>
+        </div>
+        <div id="stats-f-lp-bars" class="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-2 items-end h-40 mb-6 pt-4"></div>
+        <div class="pt-4 border-t border-slate-100">
+          <div class="text-xs font-bold text-slate-800 mb-3">西洋12星座の均等分布概要（各星座 約8.3% / 約12人に1人）</div>
+          <div id="stats-f-zodiac-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- フッター -->
+  <footer class="bg-white border-t border-slate-200 py-6 mt-10 no-print">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center text-xs text-slate-500 space-y-1">
+      <p class="font-semibold text-slate-700">Your Lab（ユアラブ） - 完全無料・Your Lab診断書付き 総合診断ポータル</p>
+      <p>※各診断・占いは自己理解・エンターテインメントを目的とした参考値であり、医学的・心理学的診断ではありません。</p>
+      <p>※診断結果はいつでもこの端末で確認できます。</p>
+    </div>
+  </footer>
+
+  <!-- リセット確認モーダル -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900 mb-2">データのリセット確認</h3>
+      <p class="text-sm text-slate-600 mb-6 leading-relaxed">
+        保存されているすべての「Your Lab診断書」結果・履歴・16タイプ診断の出題済み履歴を削除しますか？この操作は取り消せません。
+      </p>
+      <div class="flex gap-3 justify-end">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold">キャンセル</button>
+        <button onclick="executeResetAllData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">削除してリセット</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-20 opacity-0 z-50 bg-slate-900 text-white text-sm font-medium px-5 py-3 rounded-full shadow-xl pointer-events-none flex items-center gap-2 no-print">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toast-msg">通知メッセージ</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 共通定数・ユーティリティ・データ管理（欠落していた基盤ロジックを復元）
+    // =========================================================================
+    const STORAGE_KEY = 'your_lab_data_v2';
+    const USED_MBTI_KEY = 'your_lab_used_mbti_v2';
+
+    const MBTI_DIST = {
+      ISFJ: 13.8, ESFJ: 12.3, ISTJ: 11.6, ISFP: 8.8,
+      ESTJ: 8.7, ESFP: 8.5, ENFP: 8.1, ISTP: 5.4,
+      INFP: 4.4, ESTP: 4.3, INTP: 3.3, ENTP: 3.2,
+      ENFJ: 2.5, INTJ: 2.1, ENTJ: 1.8, INFJ: 1.5
+    };
+
+    const LP_DIST = {
+      1: 10.6, 2: 9.0, 3: 10.8, 4: 9.5, 5: 10.9,
+      6: 10.7, 7: 10.5, 8: 10.2, 9: 10.8,
+      11: 3.5, 22: 2.3, 33: 1.2
+    };
+
+    const ZODIAC_LIST = [
+      '牡羊座', '牡牛座', '双子座', '蟹座', '獅子座', '乙女座',
+      '天秤座', '蠍座', '射手座', '山羊座', '水瓶座', '魚座'
+    ];
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function formatOneIn(pct) {
+      if (!pct || pct <= 0) return 'データなし';
+      const n = Math.max(1, Math.round(100 / pct));
+      return `約${pct.toFixed(1)}%（約${n}人に1人）`;
+    }
+
+    function defaultData() {
+      return {
+        nickname: 'ゲストユーザー',
+        iq: null,
+        personality: null,
+        fortune: null,
+        history: []
+      };
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultData();
+        const parsed = JSON.parse(raw);
+        return {
+          nickname: parsed.nickname || 'ゲストユーザー',
+          iq: parsed.iq || null,
+          personality: parsed.personality || null,
+          fortune: parsed.fortune || null,
+          history: Array.isArray(parsed.history) ? parsed.history : []
+        };
+      } catch (e) {
+        return defaultData();
+      }
+    }
+
+    function saveData(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        console.warn('localStorage save failed:', e);
+      }
+      updateGlobalBadges();
+    }
+
+    function loadUsedMbtiIds() {
+      try {
+        const raw = localStorage.getItem(USED_MBTI_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveUsedMbtiIds(ids) {
+      try {
+        localStorage.setItem(USED_MBTI_KEY, JSON.stringify(ids));
+      } catch (e) {
+        console.warn('localStorage save failed:', e);
+      }
+    }
+
+    function pushHistory(type, summary) {
+      const data = loadData();
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      data.history.unshift({ type, summary, date: dateStr });
+      data.history = data.history.slice(0, 10);
+      saveData(data);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 2800);
+    }
+
+    function copyText(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('診断結果をクリップボードにコピーしました');
+      } catch (e) {
+        showToast('コピーに失敗しました');
+      }
+    }
+
+    function printCertificate(cardId) {
+      const card = document.getElementById(cardId);
+      if (!card) return;
+      const oldTarget = document.getElementById('print-target');
+      if (oldTarget) oldTarget.removeAttribute('id');
+      card.setAttribute('id', 'print-target');
+      window.print();
+      setTimeout(() => {
+        card.setAttribute('id', cardId);
+      }, 300);
+    }
+
+    function updateGlobalBadges() {
+      const data = loadData();
+      const done = (data.iq ? 1 : 0) + (data.personality ? 1 : 0) + (data.fortune ? 1 : 0);
+      const b1 = document.getElementById('nav-badge-count');
+      const b2 = document.getElementById('nav-badge-count-mobile');
+      if (b1) b1.textContent = `${done}/3`;
+      if (b2) b2.textContent = `${done}/3`;
+
+      ['iq', 'personality', 'fortune'].forEach(k => {
+        const badge = document.getElementById(`home-badge-${k}`);
+        const btn = document.getElementById(`home-btn-${k}`);
+        const savedBtnId = k === 'iq' ? 'iq-show-saved-btn' : k === 'personality' ? 'p-show-saved-btn' : 'f-show-saved-btn';
+        const savedBtn = document.getElementById(savedBtnId);
+        if (badge) badge.classList.toggle('hidden', !data[k]);
+        if (btn) btn.textContent = data[k] ? '診断書を見る / 再挑戦' : '診断を始める';
+        if (savedBtn) savedBtn.classList.toggle('hidden', !data[k]);
+      });
+    }
+
+    function updatePoolStatusUI() {
+      // 将来の出題残数表示拡張用（未存在要素があっても安全に動作）
+      const el = document.getElementById('mbti-pool-status');
+      if (!el) return;
+      const used = loadUsedMbtiIds().length;
+      el.textContent = `残り未出題: ${Math.max(0, 200 - used)} / 200問`;
+    }
+
+    function buildIQBellCurveSVG(userIQ) {
+      const w = 600, h = 150, padX = 36, padY = 24;
+      const plotW = w - padX * 2, plotH = h - padY * 2;
+      const minIQ = 55, maxIQ = 145;
+      const toX = iq => padX + ((iq - minIQ) / (maxIQ - minIQ)) * plotW;
+      const pdf = iq => {
+        const z = (iq - 100) / 15;
+        return Math.exp(-0.5 * z * z);
+      };
+      const pts = [];
+      for (let iq = minIQ; iq <= maxIQ; iq += 1) {
+        const x = toX(iq);
+        const y = h - padY - pdf(iq) * (plotH - 8);
+        pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+      }
+      const areaD = `M ${padX},${h - padY} L ${pts.join(' L ')} L ${toX(maxIQ)},${h - padY} Z`;
+      const lineD = `M ${pts.join(' L ')}`;
+
+      let marker = '';
+      if (typeof userIQ === 'number' && !isNaN(userIQ)) {
+        const clamped = Math.min(maxIQ, Math.max(minIQ, userIQ));
+        const ux = toX(clamped);
+        const uy = h - padY - pdf(clamped) * (plotH - 8);
+        marker = `
+          <line x1="${ux}" y1="${h - padY}" x2="${ux}" y2="${uy}" stroke="#d97706" stroke-width="2.5" stroke-dasharray="4 3" />
+          <circle cx="${ux}" cy="${uy}" r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="2" />
+          <rect x="${Math.min(w - 76, Math.max(4, ux - 36))}" y="${Math.max(2, uy - 24)}" width="72" height="18" rx="9" fill="#d97706" />
+          <text x="${Math.min(w - 40, Math.max(40, ux))}" y="${Math.max(14, uy - 12)}" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold">あなた: ${userIQ}</text>
+        `;
+      }
+
+      const ticks = [70, 85, 100, 115, 130].map(t => {
+        const tx = toX(t);
+        return `
+          <line x1="${tx}" y1="${h - padY}" x2="${tx}" y2="${h - padY + 4}" stroke="#94a3b8" stroke-width="1" />
+          <text x="${tx}" y="${h - padY + 15}" text-anchor="middle" fill="#64748b" font-size="10" font-weight="${t === 100 ? 'bold' : 'normal'}">${t}</text>
+        `;
+      }).join('');
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-auto overflow-visible">
+          <defs>
+            <linearGradient id="bell-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#4f46e5" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#4f46e5" stop-opacity="0.03" />
+            </linearGradient>
+          </defs>
+          <path d="${areaD}" fill="url(#bell-grad)" />
+          <path d="${lineD}" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round" />
+          <line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="#cbd5e1" stroke-width="1.5" />
+          ${ticks}
+          ${marker}
+        </svg>
+      `;
+    }
+
+    function navigate(view) {
+      const views = ['home', 'iq', 'personality', 'fortune', 'stats'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) {
+          if (v === view) {
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+      });
+
+      // デスクトップタブのアクティブ状態
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        const isActive = btn.getAttribute('data-nav') === view;
+        btn.classList.toggle('active', isActive);
+        btn.classList.toggle('text-[#4f46e5]', isActive);
+        btn.classList.toggle('font-bold', isActive);
+      });
+
+      // モバイルタブのアクティブ状態
+      document.querySelectorAll('[data-nav-m]').forEach(btn => {
+        const isActive = btn.getAttribute('data-nav-m') === view;
+        btn.classList.toggle('bg-[#4f46e5]', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('bg-slate-100', !isActive);
+        btn.classList.toggle('text-slate-700', !isActive);
+      });
+
+      // 各画面の初期表示制御
+      if (view === 'home') {
+        renderMyPage();
+      } else if (view === 'stats') {
+        renderStatsPage();
+      } else if (view === 'iq') {
+        const intro = document.getElementById('iq-intro');
+        const quiz = document.getElementById('iq-quiz');
+        const result = document.getElementById('iq-result');
+        if (intro && quiz && result && quiz.classList.contains('hidden')) {
+          intro.classList.remove('hidden');
+          result.classList.add('hidden');
+        }
+      } else if (view === 'personality') {
+        const intro = document.getElementById('p-intro');
+        const quiz = document.getElementById('p-quiz');
+        const result = document.getElementById('p-result');
+        if (intro && quiz && result && quiz.classList.contains('hidden')) {
+          intro.classList.remove('hidden');
+          result.classList.add('hidden');
+        }
+      } else if (view === 'fortune') {
+        const form = document.getElementById('f-form-card');
+        const result = document.getElementById('f-result');
+        if (form && result) {
+          form.classList.remove('hidden');
+          result.classList.add('hidden');
+        }
+      }
+
+      updateGlobalBadges();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // IQテスト ロジック（4領域×各6種の完全独立ロジック＝24問・重複なし）
+    // =========================================================================
+    function generateNumericalQuestion(forcedType) {
+      const type = typeof forcedType === 'number' ? forcedType : randInt(0, 5);
+      let seq = [], answer = 0;
+      if (type === 0) {
+        // Type 0: 等差数列
+        const a = randInt(2, 25), d = randInt(3, 14);
+        for (let i = 0; i < 5; i++) seq.push(a + i * d);
+        answer = a + 5 * d;
+      } else if (type === 1) {
+        // Type 1: 階差数列
+        let val = randInt(1, 10), d = randInt(2, 6), inc = randInt(1, 4);
+        seq.push(val);
+        for (let i = 0; i < 4; i++) { val += d; seq.push(val); d += inc; }
+        answer = val + d;
+      } else if (type === 2) {
+        // Type 2: 等比数列
+        const a = randInt(2, 5), r = randInt(2, 3);
+        for (let i = 0; i < 4; i++) seq.push(a * Math.pow(r, i));
+        answer = a * Math.pow(r, 4);
+      } else if (type === 3) {
+        // Type 3: 交互数列
+        let a = randInt(2, 12), b = randInt(20, 45), da = randInt(2, 6), db = randInt(-5, -2);
+        seq = [a, b, a + da, b + db, a + 2 * da];
+        answer = b + 2 * db;
+      } else if (type === 4) {
+        // Type 4: フィボナッチ系
+        let x = randInt(1, 5), y = randInt(2, 7);
+        seq = [x, y];
+        for (let i = 0; i < 4; i++) seq.push(seq[seq.length - 1] + seq[seq.length - 2]);
+        answer = seq[seq.length - 1] + seq[seq.length - 2];
+      } else {
+        // Type 5: 平方数＋定数 (n^2 + k)
+        const k = randInt(1, 7);
+        for (let n = 1; n <= 5; n++) seq.push(n * n + k);
+        answer = 6 * 6 + k;
+      }
+      const wrongs = new Set();
+      while (wrongs.size < 3) {
+        const delta = randInt(-12, 12);
+        if (delta !== 0 && answer + delta > 0) wrongs.add(answer + delta);
+      }
+      const opts = shuffle([String(answer), ...Array.from(wrongs).map(String)]);
+      return { cat: '数列・数的推論', q: `次の数列の「？」に入る最も適切な数字を選んでください。\n${seq.join(', ')}, ？`, opts, ans: opts.indexOf(String(answer)) };
+    }
+
+    const verbalTemplates = [
+      { q: '「温度計 : 温度」と同じ関係にある組み合わせはどれですか？', ans: '気圧計 : 気圧', wrongs: ['時計 : 時間帯', '定規 : 重さ', 'カメラ : レンズ'] },
+      { q: '「建築家 : 設計図」と同じ関係にある組み合わせはどれですか？', ans: '作曲家 : 楽譜', wrongs: ['医者 : 聴診器', '画家 : 額縁', '作家 : 本屋'] },
+      { q: '「魚 : 群れ」と同じ関係にある組み合わせはどれですか？', ans: '鳥 : 編隊', wrongs: ['木 : 根', '本 : ページ', '川 : 橋'] },
+      { q: '「種 : 樹木」と同じ関係にある組み合わせはどれですか？', ans: '卵 : 成鳥', wrongs: ['葉 : 枝', '雲 : 風', '鉄 : 錆'] },
+      { q: '次のうち、他の3つとカテゴリーが異なるものはどれですか？', ans: '火星', wrongs: ['太陽', 'シリウス', 'ポラリス'] },
+      { q: '次のうち、他の3つとカテゴリーが異なるものはどれですか？', ans: 'ピアノ', wrongs: ['バイオリン', 'チェロ', 'ギター'] },
+      { q: '次のうち、他の3つとカテゴリーが異なるものはどれですか？', ans: 'ダイヤモンド', wrongs: ['鉄', '銅', 'アルミニウム'] },
+      { q: '「原因」に対する「結果」の関係として最も適切な対はどれですか？', ans: '摩擦 : 熱', wrongs: ['夜間 : 暗闇', '夏 : 太陽', '読書 : 眼鏡'] },
+      { q: '「民主主義」に対する「投票」のように、「市場経済」に対応するのはどれですか？', ans: '価格', wrongs: ['法律', '伝統', '宗教'] },
+      { q: '「縮小 : 拡大」と同じ関係（対義）にある組はどれですか？', ans: '収束 : 発散', wrongs: ['加速 : 進行', '分析 : 観察', '開始 : 準備'] },
+      { q: '「辞書 : 単語」と同じ関係（全体と要素）にある組はどれですか？', ans: '地図帳 : 都市', wrongs: ['椅子 : 机', 'ペン : インク', '雨 : 傘'] },
+      { q: '次のうち、包含関係が他の3つと逆になっているものはどれですか？', ans: '哺乳類 → 動物', wrongs: ['正方形 → 長方形', 'リンゴ → 果物', '日本 → アジア'] }
+    ];
+
+    function generateMatrixQuestion(forcedRule) {
+      const rule = typeof forcedRule === 'number' ? forcedRule : randInt(0, 5);
+      const cellSize = 64, gap = 8, total = cellSize * 3 + gap * 2;
+      const color = ['#4f46e5', '#0f172a', '#d97706'][randInt(0, 2)];
+      const makeShapeSVG = (shapeType, count, rot) => {
+        const g = [];
+        if (shapeType === 'dots') {
+          const coords = {1:[[32,32]],2:[[22,32],[42,32]],3:[[20,22],[44,22],[32,44]],4:[[22,22],[42,22],[22,42],[42,42]],5:[[20,20],[44,20],[32,32],[20,44],[44,44]],6:[[20,20],[32,20],[44,20],[20,44],[32,44],[44,44]]};
+          (coords[count]||coords[1]).forEach(([x,y])=>g.push(`<circle cx="${x}" cy="${y}" r="5" fill="${color}" />`));
+        } else if (shapeType === 'arrow') {
+          g.push(`<g transform="rotate(${rot} 32 32)"><path d="M32 14 L46 32 L37 32 L37 50 L27 50 L27 32 L18 32 Z" fill="${color}"/></g>`);
+        } else if (shapeType === 'bars') {
+          const startX = 32 - ((count - 1) * 9) / 2;
+          for (let i=0;i<count;i++) g.push(`<rect x="${startX+i*9-2.5}" y="16" width="5" height="32" rx="2" fill="${color}" />`);
+        } else if (shapeType === 'circle') {
+          g.push(`<circle cx="32" cy="32" r="16" fill="none" stroke="${color}" stroke-width="5" />`);
+        } else if (shapeType === 'triangle') {
+          g.push(`<polygon points="32,14 49,46 15,46" fill="none" stroke="${color}" stroke-width="5" stroke-linejoin="round" />`);
+        } else if (shapeType === 'square') {
+          g.push(`<rect x="17" y="17" width="30" height="30" rx="3" fill="none" stroke="${color}" stroke-width="5" />`);
+        }
+        return g.join('');
+      };
+      const gridSvg = [];
+      let correctLabel = '', opts = [], qText = '';
+
+      if (rule === 0) {
+        // Type 0: ドットの加算ルール
+        const start = randInt(1, 2);
+        for (let r=0;r<3;r++) for (let c=0;c<3;c++) {
+          const x=c*(cellSize+gap), y=r*(cellSize+gap);
+          if (r===2&&c===2) {
+            gridSvg.push(`<rect x="${x}" y="${y}" width="${cellSize}" height="${cellSize}" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="2" stroke-dasharray="4 4"/><text x="${x+32}" y="${y+40}" text-anchor="middle" fill="#4f46e5" font-size="24" font-weight="bold">?</text>`);
+          } else {
+            gridSvg.push(`<g transform="translate(${x},${y})"><rect width="${cellSize}" height="${cellSize}" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>${makeShapeSVG('dots',start+r+c,0)}</g>`);
+          }
+        }
+        const ansNum = start + 4;
+        correctLabel = `点が ${ansNum} 個`;
+        opts = shuffle([correctLabel, `点が ${ansNum-1} 個`, `点が ${ansNum+1} 個`, `点が ${Math.max(1,ansNum-2)} 個`]);
+        qText = '3×3マトリクスの法則から、右下の「？」に入る図形を選んでください。';
+      } else if (rule === 1) {
+        // Type 1: 矢印の回転ルール
+        const baseRot = randInt(0,3)*90;
+        for (let r=0;r<3;r++) for (let c=0;c<3;c++) {
+          const x=c*(cellSize+gap), y=r*(cellSize+gap);
+          if (r===2&&c===2) {
+            gridSvg.push(`<rect x="${x}" y="${y}" width="${cellSize}" height="${cellSize}" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="2" stroke-dasharray="4 4"/><text x="${x+32}" y="${y+40}" text-anchor="middle" fill="#4f46e5" font-size="24" font-weight="bold">?</text>`);
+          } else {
+            gridSvg.push(`<g transform="translate(${x},${y})"><rect width="${cellSize}" height="${cellSize}" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>${makeShapeSVG('arrow',1,(baseRot+r*90+c*90)%360)}</g>`);
+          }
+        }
+        const dirMap = {0:'上向き（↑）',90:'右向き（→）',180:'下向き（↓）',270:'左向き（←）'};
+        correctLabel = dirMap[(baseRot+360)%360];
+        opts = shuffle(Object.values(dirMap));
+        qText = '矢印の回転ルールを推測し、右下の「？」に入る向きを選んでください。';
+      } else if (rule === 2) {
+        // Type 2: 縦棒の本数変化
+        const rows = [[1,2,3],[2,3,4],[3,4,5]];
+        for (let r=0;r<3;r++) for (let c=0;c<3;c++) {
+          const x=c*(cellSize+gap), y=r*(cellSize+gap);
+          if (r===2&&c===2) {
+            gridSvg.push(`<rect x="${x}" y="${y}" width="${cellSize}" height="${cellSize}" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="2" stroke-dasharray="4 4"/><text x="${x+32}" y="${y+40}" text-anchor="middle" fill="#4f46e5" font-size="24" font-weight="bold">?</text>`);
+          } else {
+            gridSvg.push(`<g transform="translate(${x},${y})"><rect width="${cellSize}" height="${cellSize}" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>${makeShapeSVG('bars',rows[r][c],0)}</g>`);
+          }
+        }
+        correctLabel = '縦棒が 5 本';
+        opts = shuffle(['縦棒が 3 本','縦棒が 4 本','縦棒が 5 本','縦棒が 6 本']);
+        qText = '縦棒の本数の規則性から、右下の「？」に入る図形を選んでください。';
+      } else if (rule === 3) {
+        // Type 3: 図形の巡回ルール（ラテン方陣：丸・三角・四角）
+        const shapes = shuffle(['circle', 'triangle', 'square']);
+        const nameMap = { circle: '丸（○）', triangle: '三角（△）', square: '四角（□）' };
+        for (let r=0;r<3;r++) for (let c=0;c<3;c++) {
+          const x=c*(cellSize+gap), y=r*(cellSize+gap);
+          if (r===2&&c===2) {
+            gridSvg.push(`<rect x="${x}" y="${y}" width="${cellSize}" height="${cellSize}" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="2" stroke-dasharray="4 4"/><text x="${x+32}" y="${y+40}" text-anchor="middle" fill="#4f46e5" font-size="24" font-weight="bold">?</text>`);
+          } else {
+            const s = shapes[(r + c) % 3];
+            gridSvg.push(`<g transform="translate(${x},${y})"><rect width="${cellSize}" height="${cellSize}" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>${makeShapeSVG(s,1,0)}</g>`);
+          }
+        }
+        correctLabel = nameMap[shapes[(2 + 2) % 3]];
+        opts = shuffle(['丸（○）', '三角（△）', '四角（□）', 'ひし形（◇）']);
+        qText = '各行・各列に同じ図形が1つずつ並ぶルールから、「？」に入る図形を選んでください。';
+      } else if (rule === 4) {
+        // Type 4: 黒マスの位置移動（2×2サブグリッド内の時計回り巡回）
+        const subCoords = [[12,12],[34,12],[34,34],[12,34]];
+        const posNames = ['左上', '右上', '右下', '左下'];
+        const offset = randInt(0, 3);
+        const makeSubGrid = (activeIdx) => {
+          return subCoords.map(([sx,sy], i) =>
+            `<rect x="${sx}" y="${sy}" width="18" height="18" rx="3" fill="${i===activeIdx?'#0f172a':'#f1f5f9'}" stroke="#cbd5e1" stroke-width="1"/>`
+          ).join('');
+        };
+        for (let r=0;r<3;r++) for (let c=0;c<3;c++) {
+          const x=c*(cellSize+gap), y=r*(cellSize+gap);
+          if (r===2&&c===2) {
+            gridSvg.push(`<rect x="${x}" y="${y}" width="${cellSize}" height="${cellSize}" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="2" stroke-dasharray="4 4"/><text x="${x+32}" y="${y+40}" text-anchor="middle" fill="#4f46e5" font-size="24" font-weight="bold">?</text>`);
+          } else {
+            const idx = (offset + r + c) % 4;
+            gridSvg.push(`<g transform="translate(${x},${y})"><rect width="${cellSize}" height="${cellSize}" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>${makeSubGrid(idx)}</g>`);
+          }
+        }
+        correctLabel = `黒マスが${posNames[(offset + 4) % 4]}`;
+        opts = shuffle(posNames.map(p => `黒マスが${p}`));
+        qText = '右へ1マス、下へ1マス進むごとに黒マスが時計回りに移動します。「？」の黒マスの位置を選んでください。';
+      } else {
+        // Type 5: 線の重ね合わせルール（左＋中＝右）
+        const makeLines = (mask) => {
+          const parts = [];
+          if (mask & 1) parts.push(`<line x1="14" y1="32" x2="50" y2="32" stroke="${color}" stroke-width="4" stroke-linecap="round"/>`); // 横線
+          if (mask & 2) parts.push(`<line x1="32" y1="14" x2="32" y2="50" stroke="${color}" stroke-width="4" stroke-linecap="round"/>`); // 縦線
+          if (mask & 4) parts.push(`<line x1="16" y1="16" x2="48" y2="48" stroke="${color}" stroke-width="4" stroke-linecap="round"/>`); // 右下がり斜線
+          if (mask & 8) parts.push(`<line x1="48" y1="16" x2="16" y2="48" stroke="${color}" stroke-width="4" stroke-linecap="round"/>`); // 左下がり斜線
+          return parts.join('');
+        };
+        const rowMasks = [
+          [1, 2, 3],
+          [4, 8, 12],
+          [1 | 4, 2 | 8, 15]
+        ];
+        for (let r=0;r<3;r++) for (let c=0;c<3;c++) {
+          const x=c*(cellSize+gap), y=r*(cellSize+gap);
+          if (r===2&&c===2) {
+            gridSvg.push(`<rect x="${x}" y="${y}" width="${cellSize}" height="${cellSize}" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="2" stroke-dasharray="4 4"/><text x="${x+32}" y="${y+40}" text-anchor="middle" fill="#4f46e5" font-size="24" font-weight="bold">?</text>`);
+          } else {
+            gridSvg.push(`<g transform="translate(${x},${y})"><rect width="${cellSize}" height="${cellSize}" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>${makeLines(rowMasks[r][c])}</g>`);
+          }
+        }
+        correctLabel = '十字（＋）とバツ（×）の両方';
+        opts = shuffle([
+          '十字（＋）とバツ（×）の両方',
+          '十字（＋）のみ',
+          'バツ（×）のみ',
+          '横線と右下がり斜線のみ'
+        ]);
+        qText = '各行で「左の図形と中央の図形を重ね合わせたもの」が右の図形になります。「？」に入る形を選んでください。';
+      }
+      return { cat: '空間・図形マトリクス', q: qText, svg: `<svg width="${total}" height="${total}" viewBox="0 0 ${total} ${total}">${gridSvg.join('')}</svg>`, opts, ans: opts.indexOf(correctLabel) };
+    }
+
+    function generateLogicQuestion(forcedType) {
+      const names = shuffle(['A','B','C','D','佐藤','鈴木','高橋','田中','X','Y','Z']);
+      const a=names[0], b=names[1], c=names[2], d=names[3];
+      const t = typeof forcedType === 'number' ? forcedType : randInt(0, 5);
+      if (t===0) {
+        // Type 0: 大小・背の高さの比較
+        const opts = shuffle([`${c}が最も低い`,`${a}が最も低い`,`${b}が最も低い`,'この情報からは特定できない']);
+        return { cat: '論理・命題推論', q: `「${a}は${b}より背が高い。」「${b}は${c}より背が高い。」が成り立つとき、確実に正しいものはどれですか？`, opts, ans: opts.indexOf(`${c}が最も低い`) };
+      } else if (t===1) {
+        // Type 1: 対偶命題
+        const opts = shuffle(['「QでなければPではない」','「PでなければQではない」','「QならばPである」','「PであってもQとは限らない」']);
+        return { cat: '論理・命題推論', q: '命題「PならばQである」が真のとき、論理的に必ず真（対偶）となる命題はどれですか？', opts, ans: opts.indexOf('「QでなければPではない」') };
+      } else if (t===2) {
+        // Type 2: 三段論法
+        const opts = shuffle([`${a}はCではない可能性がある`,`すべての${a}はCである`,`Cはすべて${a}である`,`${a}とCは決して重ならない`]);
+        return { cat: '論理・命題推論', q: `「すべての${a}は${b}である。一部の${b}はCである。」から確実に導ける推論はどれですか？`, opts, ans: opts.indexOf(`${a}はCではない可能性がある`) };
+      } else if (t===3) {
+        // Type 3: 並列作業のひっかけ
+        const k=randInt(3,6), mins=randInt(3,8);
+        const opts = shuffle([`${mins}分`,`${mins*k}分`,`${mins*2}分`,'1分']);
+        return { cat: '論理・命題推論', q: `${k}台の機械で${k}個の部品を作るのに${mins}分かかります。同じ性能の機械100台で100個の部品を作るには何分かかりますか？`, opts, ans: opts.indexOf(`${mins}分`) };
+      } else if (t===4) {
+        // Type 4: 正直者・嘘つきパズル
+        const opts = shuffle([`${a}は嘘つき、${b}は正直者`,`${a}は正直者、${b}は嘘つき`,'2人とも正直者','2人とも嘘つき']);
+        return { cat: '論理・命題推論', q: `必ず本当のことを言う正直者と、必ず嘘をつく嘘つきがいます。${a}が「私たちは2人とも嘘つきだ」と言いました。このとき確実に正しい組み合わせはどれですか？`, opts, ans: opts.indexOf(`${a}は嘘つき、${b}は正直者`) };
+      } else {
+        // Type 5: 並び順・席次の条件推論
+        const opts = shuffle([`${c}、${a}、${b}、${d}`,`${a}、${c}、${b}、${d}`,`${c}、${b}、${a}、${d}`,`${d}、${b}、${a}、${c}`]);
+        return { cat: '論理・命題推論', q: `${a}・${b}・${c}・${d}の4人が左から1列に並びます。「${a}は${b}のすぐ左」「${c}は左端」「${d}は右端」のとき、左からの正しい並び順はどれですか？`, opts, ans: opts.indexOf(`${c}、${a}、${b}、${d}`) };
+      }
+    }
+
+    function buildIQSession() {
+      const qs = [];
+      shuffle([0, 1, 2, 3, 4, 5]).forEach(t => qs.push(generateNumericalQuestion(t)));
+      shuffle(verbalTemplates).slice(0, 6).forEach(v => {
+        const opts = shuffle([v.ans, ...v.wrongs]);
+        qs.push({ cat: '言語・類推', q: v.q, opts, ans: opts.indexOf(v.ans) });
+      });
+      shuffle([0, 1, 2, 3, 4, 5]).forEach(r => qs.push(generateMatrixQuestion(r)));
+      shuffle([0, 1, 2, 3, 4, 5]).forEach(t => qs.push(generateLogicQuestion(t)));
+      return qs;
+    }
+
+    let iqState = { questions: [], idx: 0, answers: [], timerId: null, timeLeft: 900, startTime: 0 };
+
+    function startIQTest() {
+      if (iqState.timerId) clearInterval(iqState.timerId);
+      const questions = buildIQSession();
+      iqState = { questions, idx: 0, answers: new Array(questions.length).fill(null), timerId: null, timeLeft: 900, startTime: Date.now() };
+      document.getElementById('iq-intro').classList.add('hidden');
+      document.getElementById('iq-result').classList.add('hidden');
+      document.getElementById('iq-quiz').classList.remove('hidden');
+      updateIQTimerDisplay();
+      iqState.timerId = setInterval(() => {
+        iqState.timeLeft--;
+        updateIQTimerDisplay();
+        if (iqState.timeLeft <= 0) finishIQTest();
+      }, 1000);
+      renderIQQuestion();
+    }
+    function updateIQTimerDisplay() {
+      const m = String(Math.floor(Math.max(0, iqState.timeLeft)/60)).padStart(2,'0');
+      const s = String(Math.max(0, iqState.timeLeft)%60).padStart(2,'0');
+      document.getElementById('iq-timer').textContent = `${m}:${s}`;
+    }
+    function renderIQQuestion() {
+      const q = iqState.questions[iqState.idx];
+      document.getElementById('iq-progress-text').textContent = `問題 ${iqState.idx+1} / ${iqState.questions.length}`;
+      document.getElementById('iq-progress-bar').style.width = `${((iqState.idx+1)/iqState.questions.length)*100}%`;
+      document.getElementById('iq-category-badge').textContent = q.cat;
+      document.getElementById('iq-qnum-badge').textContent = `Q${iqState.idx+1}`;
+      document.getElementById('iq-question-text').innerHTML = q.q.replace(/\n/g,'<br/>');
+      const vis = document.getElementById('iq-visual-container');
+      if (q.svg) { vis.innerHTML = q.svg; vis.classList.remove('hidden'); } else vis.classList.add('hidden');
+      const optsDiv = document.getElementById('iq-options');
+      optsDiv.innerHTML = '';
+      q.opts.forEach((opt, i) => {
+        const sel = iqState.answers[iqState.idx] === i;
+        const btn = document.createElement('button');
+        btn.className = `p-4 rounded-xl border-2 text-left text-sm font-medium transition-all ${sel ? 'border-[#4f46e5] bg-indigo-50 text-indigo-900' : 'border-slate-200 hover:border-indigo-300 bg-white text-slate-800'}`;
+        btn.innerHTML = `<span class="inline-flex w-6 h-6 rounded-full items-center justify-center text-xs font-bold mr-2.5 ${sel ? 'bg-[#4f46e5] text-white' : 'bg-slate-100 text-slate-600'}">${String.fromCharCode(65+i)}</span>${opt}`;
+        btn.onclick = () => { iqState.answers[iqState.idx] = i; renderIQQuestion(); };
+        optsDiv.appendChild(btn);
+      });
+      document.getElementById('iq-prev-btn').disabled = iqState.idx === 0;
+      const nb = document.getElementById('iq-next-btn');
+      nb.disabled = iqState.answers[iqState.idx] === null;
+      nb.textContent = iqState.idx === iqState.questions.length - 1 ? 'Your Lab診断書を発行 ✓' : '次の問題 →';
+    }
+    function prevIQQuestion() { if (iqState.idx > 0) { iqState.idx--; renderIQQuestion(); } }
+    function nextIQQuestion() { if (iqState.idx < iqState.questions.length - 1) { iqState.idx++; renderIQQuestion(); } else finishIQTest(); }
+
+    function estimatePercentile(iq) {
+      const z = (iq - 100) / 15;
+      const t = 1 / (1 + 0.2316419 * Math.abs(z));
+      const d = 0.3989423 * Math.exp(-z * z / 2);
+      const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+      return z >= 0 ? Math.min(99.9, (1 - p) * 100) : Math.max(0.1, p * 100);
+    }
+
+    function finishIQTest() {
+      clearInterval(iqState.timerId);
+      const elapsedSec = Math.min(900, Math.round((Date.now() - iqState.startTime) / 1000));
+      let correct = 0;
+      const cats = {'数列・数的推論':[0,0],'言語・類推':[0,0],'空間・図形マトリクス':[0,0],'論理・命題推論':[0,0]};
+      iqState.questions.forEach((q,i) => {
+        cats[q.cat][1]++;
+        if (iqState.answers[i] === q.ans) { correct++; cats[q.cat][0]++; }
+      });
+      const acc = correct / iqState.questions.length;
+      const speedBonus = acc >= 0.6 && elapsedSec <= 600 ? Math.round((600 - elapsedSec) / 120) : 0;
+      const score = Math.min(145, Math.max(70, Math.round(70 + acc * 66 + speedBonus)));
+      const pct = estimatePercentile(score);
+      const topPct = Math.max(0.1, 100 - pct).toFixed(1);
+      const mensaJudge = score >= 131
+        ? { label: 'MENSA相当基準クリア（上位約2%圏内）', color: 'text-emerald-700 bg-emerald-50 border-emerald-200' }
+        : { label: `MENSA目安（IQ 131）まで あと ${131 - score} ポイント`, color: 'text-[#4f46e5] bg-indigo-50 border-indigo-200' };
+
+      const resObj = { score, percentile: pct.toFixed(1), topPct, mensaJudge, correct, total: iqState.questions.length, seconds: elapsedSec, cats, date: new Date().toLocaleDateString('ja-JP') };
+      const data = loadData();
+      data.iq = resObj;
+      saveData(data);
+      pushHistory('IQテスト', `推定IQ ${score}（上位約${topPct}% / ${correct}/${iqState.questions.length}問）`);
+      renderIQCertificate(resObj);
+    }
+
+    function renderIQCertificateFromStorage() {
+      const data = loadData();
+      if (data.iq) {
+        document.getElementById('iq-intro').classList.add('hidden');
+        document.getElementById('iq-quiz').classList.add('hidden');
+        renderIQCertificate(data.iq);
+      }
+    }
+
+    function renderIQCertificate(res) {
+      document.getElementById('iq-quiz').classList.add('hidden');
+      const container = document.getElementById('iq-result');
+      container.classList.remove('hidden');
+      const data = loadData();
+      const catBars = Object.entries(res.cats).map(([name,[ok,all]]) => {
+        const pct = Math.round((ok/all)*100);
+        return `<div><div class="flex justify-between text-xs font-medium text-slate-700 mb-1"><span>${name}</span><span>${ok}/${all}問 (${pct}%)</span></div><div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-[#4f46e5] rounded-full" style="width:${pct}%"></div></div></div>`;
+      }).join('');
+
+      container.innerHTML = `
+        <div id="iq-cert-card" class="certificate-frame rounded-2xl p-6 sm:p-9 mb-6">
+          <div class="flex items-center justify-between border-b border-amber-200 pb-4 mb-6">
+            <div>
+              <div class="text-[11px] font-serif tracking-[0.2em] text-[#d97706] font-bold">YOUR LAB • COGNITIVE REPORT</div>
+              <h3 class="text-xl sm:text-2xl font-serif font-bold text-slate-900 mt-0.5">Your Lab診断書（推定IQ）</h3>
+            </div>
+            <div class="certificate-badge text-white text-[10px] font-bold px-3 py-1.5 rounded-full tracking-wider">SD15基準</div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 items-center mb-6">
+            <div class="sm:col-span-1 text-center p-5 rounded-xl bg-indigo-50/70 border border-indigo-100">
+              <div class="text-xs font-semibold text-[#4f46e5] mb-1">推定IQスコア</div>
+              <div class="text-5xl font-bold text-slate-900 tracking-tight">${res.score}</div>
+              <div class="text-xs font-bold text-[#d97706] mt-2">上位 約${res.topPct}%</div>
+              <div class="text-[11px] text-slate-500">パーセンタイル: ${res.percentile}%</div>
+            </div>
+            <div class="sm:col-span-2 space-y-2.5">
+              <div class="text-sm text-slate-700 pb-2 border-b border-slate-100 flex justify-between"><span>受検者名</span><span class="font-bold text-slate-900">${data.nickname}</span></div>
+              <div class="text-sm text-slate-700 pb-2 border-b border-slate-100 flex justify-between"><span>正答数 / 所要時間</span><span class="font-bold text-slate-900">${res.correct}/${res.total}問（${Math.floor(res.seconds/60)}分${res.seconds%60}秒）</span></div>
+              <div class="space-y-2 pt-1">${catBars}</div>
+            </div>
+          </div>
+
+          <!-- 世界IQ分布 ベルカーブSVG -->
+          <div class="mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-700 mb-1">
+              <span>想定される世界IQ分布におけるあなたの位置</span>
+              <span class="text-[#d97706]">平均100 / 標準偏差15</span>
+            </div>
+            ${buildIQBellCurveSVG(res.score)}
+          </div>
+
+          <div class="p-3 rounded-xl border text-center text-xs font-bold mb-4 ${res.mensaJudge.color}">${res.mensaJudge.label}</div>
+
+          <div class="flex items-center justify-between text-[11px] text-slate-400 pt-3 border-t border-slate-200">
+            <span>発行日: ${res.date} / Your Lab（ユアラブ）</span>
+            <span>※参考値であり公式試験・医学的診断ではありません</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 justify-center no-print">
+          <button onclick="navigate('stats')" class="px-5 py-2.5 rounded-xl bg-[#4f46e5] hover:bg-indigo-700 text-white text-sm font-semibold">統計データで比較する</button>
+          <button onclick="printCertificate('iq-cert-card')" class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-sm font-semibold">印刷 / PDF保存</button>
+          <button onclick="copyText('【Your Lab診断書・IQテスト】推定IQ: ${res.score}（上位約${res.topPct}% / 正答${res.correct}/${res.total}）')" class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-sm font-semibold">結果のコピー</button>
+          <button onclick="startIQTest()" class="px-4 py-2.5 rounded-xl text-slate-500 hover:text-slate-800 text-sm font-medium">別の問題で再挑戦</button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 16タイプ性格診断：全200問プール（E/I, S/N, T/F, J/P 各50問）
+    // =========================================================================
+    const MBTI_BANK = [
+      // E/I 50問
+      {id:'EI01',axis:'EI',direction:1,text:'初対面の人が多い場でも、自分から話題を振って交流を広げやすい。'},
+      {id:'EI02',axis:'EI',direction:-1,text:'大人数のイベントの後は、一人の静かな時間でエネルギーを回復する必要がある。'},
+      {id:'EI03',axis:'EI',direction:1,text:'考えを整理するときは、誰かと声に出して話しながらの方がスムーズに進む。'},
+      {id:'EI04',axis:'EI',direction:-1,text:'発言する前に、頭の中で内容をしっかり組み立ててから口に出す方だ。'},
+      {id:'EI05',axis:'EI',direction:1,text:'休日は家にこもるより、外に出て人や刺激に触れる方がリフレッシュできる。'},
+      {id:'EI06',axis:'EI',direction:-1,text:'広く浅い交友関係より、少数の気心知れた相手との深い関係を好む。'},
+      {id:'EI07',axis:'EI',direction:1,text:'新しい職場やグループに入ると、比較的早く周囲の人と打ち解けられる。'},
+      {id:'EI08',axis:'EI',direction:-1,text:'電話よりもテキストメッセージやメールでやり取りする方が気が楽だ。'},
+      {id:'EI09',axis:'EI',direction:1,text:'グループでの議論では、自然と中心になって会話を回すことが多い。'},
+      {id:'EI10',axis:'EI',direction:-1,text:'会議や集まりでは、積極的に主張するより聞き役に回ることが多い。'},
+      {id:'EI11',axis:'EI',direction:1,text:'一人の時間が長く続くと、少し退屈や物足りなさを感じてしまう。'},
+      {id:'EI12',axis:'EI',direction:-1,text:'自分のプライベートな感情や悩みは、よほど親しい人にしか話さない。'},
+      {id:'EI13',axis:'EI',direction:1,text:'アイデアが浮かんだら、まず周囲の人にシェアして反応を見たくなる。'},
+      {id:'EI14',axis:'EI',direction:-1,text:'作業や勉強は、周囲に人がいる場所より完全に一人の空間の方が集中できる。'},
+      {id:'EI15',axis:'EI',direction:1,text:'ちょっとした雑談や世間話から、新しい発見や元気が生まれると感じる。'},
+      {id:'EI16',axis:'EI',direction:-1,text:'初対面の人と二人きりになると、何の話をするべきか気疲れしやすい。'},
+      {id:'EI17',axis:'EI',direction:1,text:'人前で発表したり注目を浴びたりする場面を、どちらかというと楽しめる。'},
+      {id:'EI18',axis:'EI',direction:-1,text:'自分の内面世界や思考に没頭している時間が、最も心地よいと感じる。'},
+      {id:'EI19',axis:'EI',direction:1,text:'急な飲み会や遊びの誘いでも、気分が乗ればフットワーク軽く参加する。'},
+      {id:'EI20',axis:'EI',direction:-1,text:'急な予定変更や突然の来客は、心の準備ができず少しストレスに感じる。'},
+      {id:'EI21',axis:'EI',direction:1,text:'感情やリアクションが表に出やすく、周囲から分かりやすいと言われる。'},
+      {id:'EI22',axis:'EI',direction:-1,text:'初見の人からは「落ち着いている」「ミステリアス」と評価されることがある。'},
+      {id:'EI23',axis:'EI',direction:1,text:'複数のプロジェクトや活動に同時並行で関わる方が意欲が湧く。'},
+      {id:'EI24',axis:'EI',direction:-1,text:'一つのテーマや趣味に静かに深く取り組むことに満足感を覚える。'},
+      {id:'EI25',axis:'EI',direction:1,text:'旅行先では、現地の店員さんや他の旅行客と会話するのを楽しみやすい。'},
+      {id:'EI26',axis:'EI',direction:-1,text:'お店で店員に積極的に話しかけられると、ゆっくり見られないと感じる。'},
+      {id:'EI27',axis:'EI',direction:1,text:'沈黙が続くと少し気まずく感じ、自分から話題を探して埋めることが多い。'},
+      {id:'EI28',axis:'EI',direction:-1,text:'親しい相手となら、何も話さずに同じ空間で沈黙を共有しても平気だ。'},
+      {id:'EI29',axis:'EI',direction:1,text:'SNSで自分の出来事や意見を発信したり交流したりするのが好きだ。'},
+      {id:'EI30',axis:'EI',direction:-1,text:'SNSは自分から発信するより、情報収集や閲覧専用で使うことが多い。'},
+      {id:'EI31',axis:'EI',direction:1,text:'新しい知識は、本を読むだけでなく誰かから話を聞いて学ぶ方が身につきやすい。'},
+      {id:'EI32',axis:'EI',direction:-1,text:'学習するときは、自分のペースで静かに資料を読み込む方が理解が深まる。'},
+      {id:'EI33',axis:'EI',direction:1,text:'チームのメンバーから「話しやすい」「ムードメーカー」と言われることが多い。'},
+      {id:'EI34',axis:'EI',direction:-1,text:'自分の本心を見せるまでに、比較的長い時間と信頼関係の積み重ねが必要だ。'},
+      {id:'EI35',axis:'EI',direction:1,text:'何かを始めるとき、まず行動して周囲を巻き込みながら形にしていく。'},
+      {id:'EI36',axis:'EI',direction:-1,text:'新しい場所では、まず一歩引いて全体の雰囲気を観察してから馴染む。'},
+      {id:'EI37',axis:'EI',direction:1,text:'カフェなど少しざわめきのある場所の方が、かえって作業がはかどる。'},
+      {id:'EI38',axis:'EI',direction:-1,text:'長時間のミーティングが続くと、帰宅後はぐったりして何もしたくなくなる。'},
+      {id:'EI39',axis:'EI',direction:1,text:'友人から「いつも予定が詰まっているね」と言われることがある。'},
+      {id:'EI40',axis:'EI',direction:-1,text:'スケジュールに「誰とも会わない完全に自由な日」を意識的に確保したい。'},
+      {id:'EI41',axis:'EI',direction:1,text:'考えが違う相手とも、積極的に意見を交わすことで刺激をもらえる。'},
+      {id:'EI42',axis:'EI',direction:-1,text:'不特定多数の人に囲まれた場所（満員電車や大型フェスなど）は消耗しやすい。'},
+      {id:'EI43',axis:'EI',direction:1,text:'褒められたりフィードバックを受けたりすると、周囲と喜びを分かち合いたくなる。'},
+      {id:'EI44',axis:'EI',direction:-1,text:'成果を出しても大々的にアピールするより、静かに評価される方が嬉しい。'},
+      {id:'EI45',axis:'EI',direction:1,text:'初対面の相手との会話でも、自然とテンポよく質問が浮かんでくる。'},
+      {id:'EI46',axis:'EI',direction:-1,text:'一日の終わりに、日記やメモでその日の出来事や思考を静かに振り返りたい。'},
+      {id:'EI47',axis:'EI',direction:1,text:'誰かと共同で作業する方が、一人でやるより高いパフォーマンスを出せる。'},
+      {id:'EI48',axis:'EI',direction:-1,text:'大人数で話していると、発言のタイミングを逃して聞き役に徹しがちだ。'},
+      {id:'EI49',axis:'EI',direction:1,text:'新しいコミュニティやイベントに一人で飛び込むことへの抵抗が少ない。'},
+      {id:'EI50',axis:'EI',direction:-1,text:'エネルギーが低下しているときは、相談するよりまず一人で眠ったり休んだりしたい。'},
+      // S/N 50問
+      {id:'SN01',axis:'SN',direction:1,text:'将来の抽象的な可能性より、今目の前にある確実な事実やデータを重視する。'},
+      {id:'SN02',axis:'SN',direction:-1,text:'「もしこうだったら？」と仮説や未来のシナリオを想像するのが好きだ。'},
+      {id:'SN03',axis:'SN',direction:1,text:'説明を受けるときは、抽象論よりも具体的な手順や実例がある方が理解しやすい。'},
+      {id:'SN04',axis:'SN',direction:-1,text:'細かい手順よりも、まず全体のコンセプトや目的を掴みたいと感じる。'},
+      {id:'SN05',axis:'SN',direction:1,text:'新しい道具やソフトを使うときは、マニュアルや実績のある方法に従うことが多い。'},
+      {id:'SN06',axis:'SN',direction:-1,text:'決まったやり方に従うより、自分なりの新しいアプローチを試したくなる。'},
+      {id:'SN07',axis:'SN',direction:1,text:'会話の中で、比喩表現や哲学的なテーマより現実的で実用的な話題を好む。'},
+      {id:'SN08',axis:'SN',direction:-1,text:'日常の出来事から、裏にある意味や本質的なパターンを見出すのが得意だ。'},
+      {id:'SN09',axis:'SN',direction:1,text:'周囲の変化や、人の服装・物の配置などの細かいディテールによく気づく。'},
+      {id:'SN10',axis:'SN',direction:-1,text:'考え事をしていると、目の前の物を探していたり小さな変化を見落としたりしがちだ。'},
+      {id:'SN11',axis:'SN',direction:1,text:'実績のない大胆なアイデアよりも、過去に成功した堅実な方法を信頼する。'},
+      {id:'SN12',axis:'SN',direction:-1,text:'前例がないからこそ、そこに新しいチャンスや面白みがあると感じる。'},
+      {id:'SN13',axis:'SN',direction:1,text:'五感（香り・食感・手触り・景色の鮮やかさ）で味わう体験を大切にしている。'},
+      {id:'SN14',axis:'SN',direction:-1,text:'現実世界の体験よりも、概念やアイデア、物語の世界に惹かれることが多い。'},
+      {id:'SN15',axis:'SN',direction:1,text:'記憶するときは、出来事を時系列や具体的な場面として覚えていることが多い。'},
+      {id:'SN16',axis:'SN',direction:-1,text:'細部の正確な記憶よりも、その時の全体的な印象やテーマを覚えていることが多い。'},
+      {id:'SN17',axis:'SN',direction:1,text:'仕事では、日々の実務を着実にこなして目に見える成果を出すことにやりがいを感じる。'},
+      {id:'SN18',axis:'SN',direction:-1,text:'仕事では、長期的なビジョンを描いたり新しい企画をゼロから構想したりするのが好きだ。'},
+      {id:'SN19',axis:'SN',direction:1,text:'「ありのままの現実」を直視するタイプで、夢想的すぎるとは思わない。'},
+      {id:'SN20',axis:'SN',direction:-1,text:'周囲から「発想がユニークだね」「視点が面白いね」と言われることがある。'},
+      {id:'SN21',axis:'SN',direction:1,text:'買い物では、デザイン性やコンセプトより実用性・コスパ・耐久性を重視する。'},
+      {id:'SN22',axis:'SN',direction:-1,text:'一見無関係に見える物事同士を結びつけて、新しいアイデアを思いつくことが多い。'},
+      {id:'SN23',axis:'SN',direction:1,text:'話が飛躍しすぎると「結局、具体的にはどういうこと？」と確認したくなる。'},
+      {id:'SN24',axis:'SN',direction:-1,text:'連想ゲームのように話題があちこちに飛ぶ会話でも、楽しんでついていける。'},
+      {id:'SN25',axis:'SN',direction:1,text:'問題解決のときは、まず過去の経験則や検証済みのデータからヒントを探す。'},
+      {id:'SN26',axis:'SN',direction:-1,text:'「常識」や「当たり前」とされている前提を疑って考え直すことがよくある。'},
+      {id:'SN27',axis:'SN',direction:1,text:'数値やチェックリストが明確にあると、安心して仕事を進められる。'},
+      {id:'SN28',axis:'SN',direction:-1,text:'行間を読んだり、言葉にされていない相手の意図を直感的に察したりしがちだ。'},
+      {id:'SN29',axis:'SN',direction:1,text:'歴史やニュースは、実際の年号や出来事の事実関係を正確に押さえたい。'},
+      {id:'SN30',axis:'SN',direction:-1,text:'歴史やニュースを見ると、「この出来事が未来にどう影響するか」を考えたくなる。'},
+      {id:'SN31',axis:'SN',direction:1,text:'文章を読むときは、言葉通りの意味を正確に捉えることを心がけている。'},
+      {id:'SN32',axis:'SN',direction:-1,text:'SF、ファンタジー、象徴的な映画や芸術作品に強く惹かれる傾向がある。'},
+      {id:'SN33',axis:'SN',direction:1,text:'コツコツと反復してスキルを磨く作業でも、上達が見えれば苦にならない。'},
+      {id:'SN34',axis:'SN',direction:-1,text:'同じやり方の単純作業が続くと、すぐに飽きて工夫や効率化をしたくなる。'},
+      {id:'SN35',axis:'SN',direction:1,text:'「今ここ」をしっかりと楽しみ、先々の取り越し苦労はあまりしない方だ。'},
+      {id:'SN36',axis:'SN',direction:-1,text:'10年後の社会や自分の姿を想像して、ワクワクしたり考え込んだりする。'},
+      {id:'SN37',axis:'SN',direction:1,text:'地図や道案内は、目印となる建物や曲がり角などの具体的な情報があると分かりやすい。'},
+      {id:'SN38',axis:'SN',direction:-1,text:'理論やフレームワークを学ぶと、それを別の分野にも応用したくなる。'},
+      {id:'SN39',axis:'SN',direction:1,text:'新しい計画を聞くと、まず「予算・人員・リスク」など現実面の課題が浮かぶ。'},
+      {id:'SN40',axis:'SN',direction:-1,text:'新しい計画を聞くと、まず「実現したらどれだけ面白いか」と可能性に目が向く。'},
+      {id:'SN41',axis:'SN',direction:1,text:'料理や工作は、レシピや設計図の分量を正確に守る方がうまくいくと感じる。'},
+      {id:'SN42',axis:'SN',direction:-1,text:'物事の本質を「一言でたとえるなら？」と要約・抽象化するのが好きだ。'},
+      {id:'SN43',axis:'SN',direction:1,text:'事実に基づかない推測だけで結論を出すことには慎重になる。'},
+      {id:'SN44',axis:'SN',direction:-1,text:'データが完全に揃っていなくても、直感的なひらめきを信じることがある。'},
+      {id:'SN45',axis:'SN',direction:1,text:'説明が具体的で正確であることを好み、曖昧な表現は少しもどかしく感じる。'},
+      {id:'SN46',axis:'SN',direction:-1,text:'「意味」や「意義」を感じられない作業には、なかなかモチベーションが湧かない。'},
+      {id:'SN47',axis:'SN',direction:1,text:'身の回りの環境や道具の品質にこだわり、実際に触って確かめたい。'},
+      {id:'SN48',axis:'SN',direction:-1,text:'頭の中で複数のアイデアやシナリオが同時に広がりやすい。'},
+      {id:'SN49',axis:'SN',direction:1,text:'まずは足元の確実な一歩を踏み出すことが、何より重要だと思う。'},
+      {id:'SN50',axis:'SN',direction:-1,text:'現実の制約をいったん脇に置いて、理想の形から逆算して考えることが多い。'},
+      // T/F 50問
+      {id:'TF01',axis:'TF',direction:1,text:'意見が割れたときは、感情への配慮よりも論理的な正しさを優先して判断する。'},
+      {id:'TF02',axis:'TF',direction:-1,text:'決断を下す際、その選択が周囲の人の気持ちにどう影響するかを強く気にかける。'},
+      {id:'TF03',axis:'TF',direction:1,text:'誰かから悩みを相談されたら、まず共感するより解決策を整理して提示したくなる。'},
+      {id:'TF04',axis:'TF',direction:-1,text:'正論を突きつけるよりも、まず相手の気持ちに寄り添い安心してもらうことが大切だと思う。'},
+      {id:'TF05',axis:'TF',direction:1,text:'評価やフィードバックは、耳が痛くても率直で客観的なものを受け取りたい。'},
+      {id:'TF06',axis:'TF',direction:-1,text:'指摘や批判をするときは、相手が傷つかないように言葉選びをとても工夫する。'},
+      {id:'TF07',axis:'TF',direction:1,text:'ルールや原則は、個人の事情で例外を作らず公平に適用されるべきだと思う。'},
+      {id:'TF08',axis:'TF',direction:-1,text:'ルールは大切だが、その人の事情や背景を考慮して柔軟に対応する優しさも必要だと思う。'},
+      {id:'TF09',axis:'TF',direction:1,text:'議論の場では、白黒はっきりつけて最も合理的な結論を導くことを重視する。'},
+      {id:'TF10',axis:'TF',direction:-1,text:'議論が白熱して空気が悪くなるくらいなら、折り合いをつけて調和を保ちたい。'},
+      {id:'TF11',axis:'TF',direction:1,text:'「優しさ」よりも「有能さ・的確さ」を評価される方が嬉しいと感じる。'},
+      {id:'TF12',axis:'TF',direction:-1,text:'「頭が切れる」と言われるより「温かい・思いやりがある」と言われる方が嬉しい。'},
+      {id:'TF13',axis:'TF',direction:1,text:'トラブルが起きたときは、感情的にならず冷静に原因と対策を切り分けて考える。'},
+      {id:'TF14',axis:'TF',direction:-1,text:'周囲の人が悲しんでいたり怒っていたりすると、自分も感情を引っ張られやすい。'},
+      {id:'TF15',axis:'TF',direction:1,text:'他人の矛盾や非効率な手順に気づくと、つい頭の中でツッコミを入れてしまう。'},
+      {id:'TF16',axis:'TF',direction:-1,text:'相手の意見に疑問があっても、人間関係を壊したくなくて曖昧にうなずくことがある。'},
+      {id:'TF17',axis:'TF',direction:1,text:'映画やニュースを見るときも、感情移入しつつどこか客観的・分析的に見ている。'},
+      {id:'TF18',axis:'TF',direction:-1,text:'感動的な映画やストーリーを見ると、すぐに涙もろくなったり胸が熱くなったりする。'},
+      {id:'TF19',axis:'TF',direction:1,text:'「なぜそう言えるのか」という根拠や筋道が通っていないと納得しにくい。'},
+      {id:'TF20',axis:'TF',direction:-1,text:'理屈では説明しきれなくても、「心がどう感じるか」を大切な判断基準にしている。'},
+      {id:'TF21',axis:'TF',direction:1,text:'チームでは、仲良しであること以上に目標達成と役割の遂行が最優先だと思う。'},
+      {id:'TF22',axis:'TF',direction:-1,text:'チームでは、メンバー同士が互いに認め合い心理的に安心できる雰囲気づくりを重視する。'},
+      {id:'TF23',axis:'TF',direction:1,text:'誰かを説得するときは、メリット・データ・論理構成を軸に説明する。'},
+      {id:'TF24',axis:'TF',direction:-1,text:'誰かを説得するときは、共感やストーリー、相手にとっての価値観に訴えかける。'},
+      {id:'TF25',axis:'TF',direction:1,text:'自分の主張が批判されても、「人格」ではなく「意見」への指摘と割り切りやすい。'},
+      {id:'TF26',axis:'TF',direction:-1,text:'自分の意見が強く否定されると、自分自身を否定されたように感じて落ち込みやすい。'},
+      {id:'TF27',axis:'TF',direction:1,text:'コストとリターン、効率と品質などのトレードオフをドライに計算できる方だ。'},
+      {id:'TF28',axis:'TF',direction:-1,text:'困っている人を見かけると、損得を考えずに手を差し伸べたくなってしまう。'},
+      {id:'TF29',axis:'TF',direction:1,text:'お世辞や過剰な気遣いを言われるより、率直で誠実な対応を好む。'},
+      {id:'TF30',axis:'TF',direction:-1,text:'感謝やねぎらいの言葉をかけ合うコミュニケーションをとても大切にしている。'},
+      {id:'TF31',axis:'TF',direction:1,text:'「好き・嫌い」という感情をいったん脇に置いて物事を評価するのが得意だ。'},
+      {id:'TF32',axis:'TF',direction:-1,text:'誰かと対立した状態が続くと、他のことに手がつかなくなるほど気になってしまう。'},
+      {id:'TF33',axis:'TF',direction:1,text:'議論そのものをゲームや知的スポーツのように楽しむことができる。'},
+      {id:'TF34',axis:'TF',direction:-1,text:'場の空気が少し張り詰めていると、自然と和ませるような発言をしたくなる。'},
+      {id:'TF35',axis:'TF',direction:1,text:'重大な決断をするときは、メリットとデメリットを書き出して比較検討する。'},
+      {id:'TF36',axis:'TF',direction:-1,text:'「みんなが幸せになれる選択かどうか」をつい考えてしまう。'},
+      {id:'TF37',axis:'TF',direction:1,text:'相手が泣いたり感情的になったりすると、どう対応すればいいか戸惑うことがある。'},
+      {id:'TF38',axis:'TF',direction:-1,text:'相手のちょっとした声のトーンや表情の変化から、気分を察知するのが早い。'},
+      {id:'TF39',axis:'TF',direction:1,text:'仕事で結果を出せない場合、努力量よりも改善すべきシステムや戦略に目が向く。'},
+      {id:'TF40',axis:'TF',direction:-1,text:'結果だけでなく、その人がどれだけ一生懸命に取り組んだかという過程を讃えたい。'},
+      {id:'TF41',axis:'TF',direction:1,text:'「正しさ」と「優しさ」が衝突したら、最終的には正しさを選ぶ傾向がある。'},
+      {id:'TF42',axis:'TF',direction:-1,text:'「正しさ」と「優しさ」が衝突したら、相手を思いやる優しさを選びたい。'},
+      {id:'TF43',axis:'TF',direction:1,text:'不正確な表現や曖昧なロジックを聞くと、訂正したくなる衝動を覚えることがある。'},
+      {id:'TF44',axis:'TF',direction:-1,text:'頼まれごとをすると、自分が大変でも相手をがっかりさせたくなくて引き受けがちだ。'},
+      {id:'TF45',axis:'TF',direction:1,text:'合理的に考えて不要な慣習や形式は、思い切って廃止すべきだと思う。'},
+      {id:'TF46',axis:'TF',direction:-1,text:'記念日や年中行事など、人の心や思い出をつなぐイベントを大切にしている。'},
+      {id:'TF47',axis:'TF',direction:1,text:'周囲から「冷静だね」「ブレないね」「ドライだね」と言われることがある。'},
+      {id:'TF48',axis:'TF',direction:-1,text:'周囲から「聞き上手だね」「共感力が高いね」と言われることが多い。'},
+      {id:'TF49',axis:'TF',direction:1,text:'真実であれば、多少不都合なことでも隠さず伝えるべきだと思う。'},
+      {id:'TF50',axis:'TF',direction:-1,text:'誰かを褒めるときは、その人の頑張りや人柄を具体的に言葉にして伝える。'},
+      // J/P 50問
+      {id:'JP01',axis:'JP',direction:1,text:'旅行や仕事は、あらかじめスケジュールや計画をしっかり立てておくと安心する。'},
+      {id:'JP02',axis:'JP',direction:-1,text:'予定はガチガチに決めず、その場の流れや気分で柔軟に動く方が楽しい。'},
+      {id:'JP03',axis:'JP',direction:1,text:'課題や仕事は、締切ギリギリではなく余裕を持って前倒しで片付けるタイプだ。'},
+      {id:'JP04',axis:'JP',direction:-1,text:'締切が迫ってからの方が集中力と爆発力が出て、一気に仕上げることが多い。'},
+      {id:'JP05',axis:'JP',direction:1,text:'ToDoリストを作成し、終わった項目にチェックを入れていくのが心地よい。'},
+      {id:'JP06',axis:'JP',direction:-1,text:'リストや計画を作っても、気づけば予定通りに進まず途中で変えてしまうことが多い。'},
+      {id:'JP07',axis:'JP',direction:1,text:'部屋やデスクの上、PCのデスクトップは常に整理整頓されていると気持ちがいい。'},
+      {id:'JP08',axis:'JP',direction:-1,text:'多少の散らかりがあっても、どこに何があるか自分なりに把握できていれば気にしない。'},
+      {id:'JP09',axis:'JP',direction:1,text:'迷う状態が長引くのを嫌い、早めに結論を出して前に進みたいと感じる。'},
+      {id:'JP10',axis:'JP',direction:-1,text:'最後まで選択肢を残しておき、ギリギリまで柔軟に検討したいと思う。'},
+      {id:'JP11',axis:'JP',direction:1,text:'急な予定変更やドタキャンがあると、段取りが崩れてストレスを感じやすい。'},
+      {id:'JP12',axis:'JP',direction:-1,text:'急な予定変更が起きても、「じゃあ別のことをしよう」と気楽に切り替えられる。'},
+      {id:'JP13',axis:'JP',direction:1,text:'待ち合わせや会議の開始時刻には、5分〜10分前に着いていることが多い。'},
+      {id:'JP14',axis:'JP',direction:-1,text:'時間の見積もりが甘くなりがちで、出発ギリギリに慌てて準備することがある。'},
+      {id:'JP15',axis:'JP',direction:1,text:'仕事が終わって完全に「完了」してからでないと、心からリラックスしにくい。'},
+      {id:'JP16',axis:'JP',direction:-1,text:'途中の作業が残っていても、気分転換や休息を先に取り入れてしまうことがある。'},
+      {id:'JP17',axis:'JP',direction:1,text:'「決まりきったルール」や「予測可能な日常」に安心感を覚える方だ。'},
+      {id:'JP18',axis:'JP',direction:-1,text:'ルーティンに縛られるより、その日のひらめきで動ける自由な環境を好む。'},
+      {id:'JP19',axis:'JP',direction:1,text:'買い物をするときは、事前に欲しい物をリサーチして比較してから店に行く。'},
+      {id:'JP20',axis:'JP',direction:-1,text:'買い物は、フラッと立ち寄ってピンときたものを衝動買いすることも多い。'},
+      {id:'JP21',axis:'JP',direction:1,text:'長期的な目標を立て、そこに向けて逆算してマイルストーンを置くのが好きだ。'},
+      {id:'JP22',axis:'JP',direction:-1,text:'まず面白そうなことから手を付けて、やりながら方向性を決めていくタイプだ。'},
+      {id:'JP23',axis:'JP',direction:1,text:'未読のメールや通知が溜まっていると気になって、すぐに処理したくなる。'},
+      {id:'JP24',axis:'JP',direction:-1,text:'ブラウザのタブや未読通知がたくさん溜まっていても、あまり気にならない。'},
+      {id:'JP25',axis:'JP',direction:1,text:'旅行の荷造りは、前日までにリストを作って完璧に済ませておく。'},
+      {id:'JP26',axis:'JP',direction:-1,text:'荷造りは当日の朝や出発直前に、必要な物をサッと詰めることが多い。'},
+      {id:'JP27',axis:'JP',direction:1,text:'物事には「正しい順番」や「手順」があり、それに沿って進めるのが好きだ。'},
+      {id:'JP28',axis:'JP',direction:-1,text:'複数の作業を気分に応じてあちこち切り替えながら進める方が飽きずにできる。'},
+      {id:'JP29',axis:'JP',direction:1,text:'約束や締切を守ることに強い責任感を持っており、時間に厳しい方だと思う。'},
+      {id:'JP30',axis:'JP',direction:-1,text:'計画通りにいかない状況でも、その場で即興的に対応する力に自信がある。'},
+      {id:'JP31',axis:'JP',direction:1,text:'週末の過ごし方もある程度決めておかないと、無駄に過ごした気分になりやすい。'},
+      {id:'JP32',axis:'JP',direction:-1,text:'週末はあえて何も予定を入れず、起きた時の気分で過ごすのが最高だと思う。'},
+      {id:'JP33',axis:'JP',direction:1,text:'曖昧な指示よりも、ゴールと期限が明確に定義された仕事の方が力を発揮できる。'},
+      {id:'JP34',axis:'JP',direction:-1,text:'「決断」することよりも、いろいろ調べて「情報収集・探索」している時間の方が楽しい。'},
+      {id:'JP35',axis:'JP',direction:1,text:'ファイルのフォルダ分けやメモの分類など、整理の仕組みを作るのが好きだ。'},
+      {id:'JP36',axis:'JP',direction:-1,text:'一度始めたことでも、途中で別の興味深い対象が見つかるとそちらに移りやすい。'},
+      {id:'JP37',axis:'JP',direction:1,text:'「決めたことは最後までやり抜く」という姿勢を重視している。'},
+      {id:'JP38',axis:'JP',direction:-1,text:'状況が変わったら、当初の計画に固執せず柔軟に方向転換すべきだと思う。'},
+      {id:'JP39',axis:'JP',direction:1,text:'食事のメニューやレストランは、あらかじめ決めておくと安心する。'},
+      {id:'JP40',axis:'JP',direction:-1,text:'その場でお店を探したり、直感で入ったことのない店を試したりするのが好きだ。'},
+      {id:'JP41',axis:'JP',direction:1,text:'トラブルを避けるため、最悪のケースを想定して事前に対策を用意しておく。'},
+      {id:'JP42',axis:'JP',direction:-1,text:'先のことを考えすぎず、「問題が起きたときに考えればいい」と構えることが多い。'},
+      {id:'JP43',axis:'JP',direction:1,text:'仕事とプライベートの時間や空間に、しっかりとしたメリハリをつけたい。'},
+      {id:'JP44',axis:'JP',direction:-1,text:'仕事と遊びが緩やかに混ざり合っているような働き方や暮らし方に憧れる。'},
+      {id:'JP45',axis:'JP',direction:1,text:'プロジェクトの終盤で「もうやり残しがない」と確認できる瞬間に満足感を覚える。'},
+      {id:'JP46',axis:'JP',direction:-1,text:'新しいプロジェクトを立ち上げて、まだ何も決まっていない時期が一番ワクワクする。'},
+      {id:'JP47',axis:'JP',direction:1,text:'自分なりの生活リズムやルーティンが崩れると、調子が狂いやすい。'},
+      {id:'JP48',axis:'JP',direction:-1,text:'日によって寝る時間や作業する時間が多少変動しても、あまり気にしない。'},
+      {id:'JP49',axis:'JP',direction:1,text:'決断が遅い人を見ると、早く決めて次に進めばいいのにと感じることがある。'},
+      {id:'JP50',axis:'JP',direction:-1,text:'急いで結論を出さなければならない状況では、もっと考える余地が欲しくなる。'}
+    ];
+
+    const typeProfiles = {
+      INTJ:{name:'建築家',desc:'戦略的思考と独立心を併せ持ち、長期的なビジョンを緻密に実現します。',env:'研究・企画・エンジニア・コンサルティング',good:'ENFP / ENTP',advice:'完璧を求めすぎず、途中経過を周囲に共有するとさらに推進力が増します。'},
+      INTP:{name:'論理学者',desc:'知的好奇心が旺盛で、物事の本質や仕組みを深く分析するイノベーター。',env:'データ分析・開発・学術研究・設計',good:'ENTJ / ENFJ',advice:'思考をアウトプットする小さな締め切りを設けると形になりやすくなります。'},
+      ENTJ:{name:'指揮官',desc:'明確な目標とリーダーシップで組織やプロジェクトを力強く牽引します。',env:'マネジメント・起業・事業開発・戦略企画',good:'INTP / INFP',advice:'結果だけでなくメンバーの感情面にも一言寄り添うと強固な信頼が生まれます。'},
+      ENTP:{name:'討論者',desc:'既存の枠にとらわれない発想力で、新しい可能性を次々生み出します。',env:'マーケティング・新規事業・クリエイティブ',good:'INFJ / INTJ',advice:'広げたアイデアを仕上げるパートナーと組むと最大の成果を発揮します。'},
+      INFJ:{name:'提唱者',desc:'深い洞察力と理想を持ち、人の成長や社会の調和を静かに支えます。',env:'カウンセリング・教育・デザイン・編集',good:'ENFP / ENTP',advice:'他者を思いやるのと同じくらい、自分の休息と境界線を大切にしてください。'},
+      INFP:{name:'仲介者',desc:'豊かな感受性と誠実な価値観を持ち、自分の信念に沿って創造的に歩みます。',env:'ライティング・アート・福祉・UXデザイン',good:'ENFJ / ENTJ',advice:'理想を小さなステップに分解して行動に移すと自己肯定感が高まります。'},
+      ENFJ:{name:'主人公',desc:'周囲を励まし巻き込む温かいカリスマ性で、チームの可能性を引き出します。',env:'人事・教育・PR・コミュニティ運営',good:'INFP / ISFP',advice:'周囲の期待を背負いすぎず、自分の本音や休息を優先する日を作りましょう。'},
+      ENFP:{name:'広報運動家',desc:'自由な発想とエネルギーで、人と人やアイデアを結びつけます。',env:'企画・イベント・メディア・営業',good:'INFJ / INTJ',advice:'最も心が躍るテーマを2〜3個に絞って集中すると大きな突破力が生まれます。'},
+      ISTJ:{name:'管理者',desc:'誠実さと強い責任感を持ち、規律と事実に基づいて着実に成果を積み上げます。',env:'財務・法務・品質管理・バックオフィス',good:'ESFP / ESTP',advice:'変化の多い場面でも「まずは小さく試す」余裕を持つと視野が広がります。'},
+      ISFJ:{name:'擁護者',desc:'細やかな気配りと堅実さで、身近な人や組織を献身的に守り支えます。',env:'医療・看護・秘書・カスタマーサポート',good:'ESFP / ESTP',advice:'負担が大きくなりすぎる前に、周囲を頼って「No」を伝える練習を。'},
+      ESTJ:{name:'幹部',desc:'秩序と効率を重んじ、明確なルールと実行力でプロジェクトをまとめます。',env:'管理職・プロジェクト推進・金融・公務',good:'ISFP / ISTP',advice:'効率以外の多様なやり方も受け入れるとチームの創造性が伸びます。'},
+      ESFJ:{name:'領事官',desc:'協調性が高く、周囲のニーズを敏感に察知して心地よい環境を作ります。',env:'接客・営業・総務・チームコーディネーター',good:'ISFP / ISTP',advice:'全員に好かれようとしなくても大丈夫。自分の価値観を軸にすると軽くなります。'},
+      ISTP:{name:'巨匠',desc:'冷静な観察眼と実践力を備え、目の前の課題をスマートに解決します。',env:'技術職・クラフト・エンジニア・運用保守',good:'ESFJ / ESTJ',advice:'考えている過程を少し言葉で伝えるだけで連携が格段にスムーズになります。'},
+      ISFP:{name:'冒険家',desc:'柔軟な感性と美意識を持ち、今この瞬間を大切にしながら表現します。',env:'デザイン・美容・写真・専門技術職',good:'ENFJ / ESFJ',advice:'ゆるやかな長期目標を持つと感性の豊かさをより大きな形にできます。'},
+      ESTP:{name:'起業家',desc:'行動力と状況判断力に優れ、変化の激しい環境でもチャンスを掴みます。',env:'営業・トレーダー・イベント・スタートアップ',good:'ISFJ / ISTJ',advice:'重要な場面では一呼吸置いて長期リスクも確認すると無敵の実行力になります。'},
+      ESFP:{name:'エンターテイナー',desc:'明るく親しみやすい存在感で、周囲を巻き込みながら場を活性化します。',env:'広報・接客・エンタメ・インフルエンサー',good:'ISFJ / ISTJ',advice:'楽しさの中に小さな継続習慣を組み込むと才能が大きな資産へ育ちます。'}
+    };
+
+    let pState = { questions: [], idx: 0, answers: [] };
+    function pickUnseenMBTIQuestions() {
+      let usedIds = loadUsedMbtiIds();
+      const axes = ['EI','SN','TF','JP'];
+      if (axes.some(ax => MBTI_BANK.filter(q => q.axis===ax && !usedIds.includes(q.id)).length < 10)) {
+        usedIds = [];
+        saveUsedMbtiIds([]);
+        showToast('全200問を一巡したため、出題プールをリセットしました');
+      }
+      let selected = [];
+      axes.forEach(ax => {
+        selected = selected.concat(shuffle(MBTI_BANK.filter(q => q.axis===ax && !usedIds.includes(q.id))).slice(0,10));
+      });
+      return shuffle(selected);
+    }
+    function startPersonalityTest() {
+      const questions = pickUnseenMBTIQuestions();
+      pState = { questions, idx: 0, answers: new Array(questions.length).fill(null) };
+      document.getElementById('p-intro').classList.add('hidden');
+      document.getElementById('p-result').classList.add('hidden');
+      document.getElementById('p-quiz').classList.remove('hidden');
+      updatePoolStatusUI();
+      renderPersonalityQuestion();
+    }
+    function renderPersonalityQuestion() {
+      const q = pState.questions[pState.idx];
+      const pct = Math.round(((pState.idx+1)/pState.questions.length)*100);
+      document.getElementById('p-progress-text').textContent = `質問 ${pState.idx+1} / ${pState.questions.length}`;
+      document.getElementById('p-percent-text').textContent = `${pct}%`;
+      document.getElementById('p-progress-bar').style.width = `${pct}%`;
+      document.getElementById('p-axis-hint').textContent = `Your Lab 16タイプ性格診断`;
+      document.getElementById('p-question-text').textContent = q.text;
+      const optsDiv = document.getElementById('p-options');
+      optsDiv.innerHTML = '';
+      const labels = ['×','△','−','○','◎'], sizes = ['h-14','h-12','h-10','h-12','h-14'];
+      [-2,-1,0,1,2].forEach((val,i) => {
+        const sel = pState.answers[pState.idx] === val;
+        const btn = document.createElement('button');
+        btn.className = `${sizes[i]} self-center rounded-xl border-2 font-bold text-sm transition-all ${sel ? 'border-[#4f46e5] bg-[#4f46e5] text-white scale-105 shadow-sm' : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300'}`;
+        btn.textContent = labels[i];
+        btn.onclick = () => { pState.answers[pState.idx] = val; renderPersonalityQuestion(); };
+        optsDiv.appendChild(btn);
+      });
+      document.getElementById('p-prev-btn').disabled = pState.idx === 0;
+      const nb = document.getElementById('p-next-btn');
+      nb.disabled = pState.answers[pState.idx] === null;
+      nb.textContent = pState.idx === pState.questions.length - 1 ? 'Your Lab診断書を発行 ✓' : '次へ →';
+    }
+    function prevPersonalityQuestion() { if (pState.idx>0) { pState.idx--; renderPersonalityQuestion(); } }
+    function nextPersonalityQuestion() { if (pState.idx<pState.questions.length-1) { pState.idx++; renderPersonalityQuestion(); } else finishPersonalityTest(); }
+
+    function finishPersonalityTest() {
+      const used = new Set(loadUsedMbtiIds());
+      pState.questions.forEach(q => used.add(q.id));
+      saveUsedMbtiIds(Array.from(used));
+      const sums = {EI:0,SN:0,TF:0,JP:0};
+      pState.questions.forEach((q,i) => { sums[q.axis] += (pState.answers[i]||0)*q.direction; });
+      const code = (sums.EI>=0?'E':'I')+(sums.SN>=0?'S':'N')+(sums.TF>=0?'T':'F')+(sums.JP>=0?'J':'P');
+      const pcts = {
+        EI: Math.round(((sums.EI+20)/40)*100),
+        SN: Math.round(((sums.SN+20)/40)*100),
+        TF: Math.round(((sums.TF+20)/40)*100),
+        JP: Math.round(((sums.JP+20)/40)*100)
+      };
+      const resObj = { code, pcts, profile: typeProfiles[code], distPct: MBTI_DIST[code], date: new Date().toLocaleDateString('ja-JP') };
+      const data = loadData();
+      data.personality = resObj;
+      saveData(data);
+      updatePoolStatusUI();
+      pushHistory('16タイプ性格診断', `${code}（${resObj.profile.name} / 約${resObj.distPct}%）`);
+      renderPersonalityCertificate(resObj);
+    }
+
+    function renderPersonalityCertificateFromStorage() {
+      const data = loadData();
+      if (data.personality) {
+        document.getElementById('p-intro').classList.add('hidden');
+        document.getElementById('p-quiz').classList.add('hidden');
+        renderPersonalityCertificate(data.personality);
+      }
+    }
+
+    function renderPersonalityCertificate(res) {
+      document.getElementById('p-quiz').classList.add('hidden');
+      const container = document.getElementById('p-result');
+      container.classList.remove('hidden');
+      const data = loadData();
+      const sameRatio = formatOneIn(res.distPct || MBTI_DIST[res.code]);
+
+      const axes = [['EI','外向 (E)','内向 (I)'],['SN','感覚 (S)','直観 (N)'],['TF','思考 (T)','感情 (F)'],['JP','判断 (J)','知覚 (P)']].map(([key,left,right]) => {
+        const val = res.pcts[key];
+        return `<div><div class="flex justify-between text-xs font-semibold text-slate-700 mb-1"><span>${left} ${val}%</span><span>${100-val}% ${right}</span></div><div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden flex"><div class="h-full bg-[#4f46e5]" style="width:${val}%"></div><div class="h-full bg-slate-400" style="width:${100-val}%"></div></div></div>`;
+      }).join('');
+
+      container.innerHTML = `
+        <div id="p-cert-card" class="certificate-frame rounded-2xl p-6 sm:p-9 mb-6">
+          <div class="flex items-center justify-between border-b border-amber-200 pb-4 mb-6">
+            <div>
+              <div class="text-[11px] font-serif tracking-[0.2em] text-[#d97706] font-bold">YOUR LAB • PERSONALITY REPORT</div>
+              <h3 class="text-xl sm:text-2xl font-serif font-bold text-slate-900 mt-0.5">Your Lab診断書（16タイプ性格）</h3>
+            </div>
+            <div class="certificate-badge text-white text-[10px] font-bold px-3 py-1.5 rounded-full tracking-wider">CERTIFIED</div>
+          </div>
+
+          <div class="text-center mb-5 p-5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-semibold text-slate-500 mb-1">${data.nickname} さんのタイプ</div>
+            <div class="text-4xl sm:text-5xl font-bold tracking-widest text-[#4f46e5]">${res.code}</div>
+            <div class="text-base font-bold text-slate-900 mt-1">「${res.profile.name}」タイプ</div>
+            <div class="inline-flex items-center gap-1.5 mt-3 px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-[#b45309] text-xs font-bold">
+              <span>同じ結果になった人の割合：</span><span>${sameRatio}</span>
+            </div>
+            <p class="text-sm text-slate-600 mt-3 max-w-lg mx-auto">${res.profile.desc}</p>
+          </div>
+
+          <div class="space-y-3 mb-6">${axes}</div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-200 text-sm mb-4">
+            <div class="p-3 rounded-lg bg-slate-50"><div class="text-xs font-semibold text-slate-500 mb-1">向いている環境・役割</div><div class="font-medium text-slate-800">${res.profile.env}</div></div>
+            <div class="p-3 rounded-lg bg-indigo-50/60"><div class="text-xs font-semibold text-[#4f46e5] mb-1">相性の良いタイプ</div><div class="font-bold text-indigo-900">${res.profile.good}</div></div>
+          </div>
+
+          <div class="p-3 rounded-lg bg-amber-50/50 border border-amber-200 text-xs text-slate-700"><span class="font-bold text-[#d97706]">アドバイス：</span>${res.profile.advice}</div>
+
+          <div class="flex items-center justify-between text-[11px] text-slate-400 pt-4 mt-4 border-t border-slate-100">
+            <span>発行日: ${res.date} / Your Lab（ユアラブ）</span>
+            <span>※想定割合は一般的な分布データをもとにした参考値です</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 justify-center no-print">
+          <button onclick="navigate('stats')" class="px-5 py-2.5 rounded-xl bg-[#4f46e5] hover:bg-indigo-700 text-white text-sm font-semibold">統計データで割合を見る</button>
+          <button onclick="printCertificate('p-cert-card')" class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-sm font-semibold">印刷 / PDF保存</button>
+          <button onclick="copyText('【Your Lab診断書・16タイプ】${res.code}（${res.profile.name}）タイプ！同じ結果の人の割合：${sameRatio}')" class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-sm font-semibold">結果のコピー</button>
+          <button onclick="startPersonalityTest()" class="px-4 py-2.5 rounded-xl text-slate-500 hover:text-slate-800 text-sm font-medium">別の40問で再診断</button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 総合占い ロジック（1〜9, 11, 22, 33対応）
+    // =========================================================================
+    const tarotDeck = [
+      {name:'魔術師',up:'創造と始まりの時。アイデアを行動に移す絶好のタイミングです。',rev:'準備不足に注意。まずは足元の環境を整えましょう。',color:'ロイヤルブルー'},
+      {name:'女帝',up:'豊かさと調和が訪れます。人間関係や愛情面が穏やかに満たされます。',rev:'甘えや停滞に気をつけて。メリハリのある選択が鍵です。',color:'エメラルドグリーン'},
+      {name:'戦車',up:'強い推進力と勝利の暗示。迷わず突き進むことで道が開けます。',rev:'焦りは禁物。一度立ち止まり戦略を見直しましょう。',color:'クリムゾンレッド'},
+      {name:'運命の輪',up:'予想外の好転やチャンスが巡ってきます。変化を前向きに受け入れて。',rev:'タイミングを待つ時期。無理に動かず流れを見極めましょう。',color:'シャンパンゴールド'},
+      {name:'星',up:'希望とインスピレーションに満ちた日。長期的な目標に光が差します。',rev:'理想と現実のギャップを感じやすい時。小さな達成感を大切に。',color:'シルバーホワイト'},
+      {name:'太陽',up:'圧倒的なエネルギーと成功の兆し。周囲に明るい影響を与えられます。',rev:'エネルギー切れに注意。十分な休息とリフレッシュを。',color:'アンバーオレンジ'},
+      {name:'世界',up:'達成と統合のカード。これまでの努力が美しく実を結ぶタイミングです。',rev:'あともう一歩。細部の確認を怠らないようにしましょう。',color:'サファイアブルー'}
+    ];
+
+    const lifePathDesc = {
+      1:'開拓者・リーダー気質。直感と行動力で新しい道を切り拓きます。',
+      2:'協調と調和のサポーター。人の気持ちを汲み取り信頼を築きます。',
+      3:'創造と表現のエンターテイナー。明るさで周囲を活性化します。',
+      4:'堅実と構築のアーキテクト。着実な努力で揺るがない基盤を作ります。',
+      5:'自由と変化の冒険家。柔軟な発想で世界を広げていきます。',
+      6:'愛情と責任のケアギバー。美意識と優しさで調和をもたらします。',
+      7:'探求と分析の哲学者。本質を見抜く深い知性を備えています。',
+      8:'達成と統率の実務家。大きな目標を現実の成果に変える力があります。',
+      9:'博愛と統合の賢者。広い視野で全体を見渡し導く才能があります。',
+      11:'直感と啓示のメッセンジャー（マスターナンバー）。高い感受性と霊感力を持ちます。',
+      22:'理想を具現化するマスタービルダー（マスターナンバー）。スケールの大きな実行力。',
+      33:'無条件の愛と奉仕のマスターティーチャー（マスターナンバー）。稀有なカリスマと包容力。'
+    };
+
+    let selectedTarot = null;
+    function drawTarot(btnIdx) {
+      const card = tarotDeck[Math.floor(Math.random()*tarotDeck.length)];
+      const up = Math.random() >= 0.35;
+      selectedTarot = { ...card, pos: up?'正位置':'逆位置', msg: up?card.up:card.rev };
+      [0,1,2].forEach(i => {
+        const b = document.getElementById(`tarot-btn-${i}`);
+        if (i===btnIdx) {
+          b.className = 'tarot-card h-28 sm:h-32 rounded-xl border-2 border-[#d97706] bg-amber-50 text-slate-900 flex flex-col items-center justify-center shadow-md';
+          b.innerHTML = `<span class="text-xs font-bold text-[#d97706] mb-1">${selectedTarot.pos}</span><span class="font-serif font-bold text-base">${selectedTarot.name}</span>`;
+        } else {
+          b.className = 'tarot-card h-28 sm:h-32 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 flex flex-col items-center justify-center opacity-60';
+          b.innerHTML = `<span class="text-xs">未選択</span>`;
+        }
+      });
+      document.getElementById('tarot-selected-label').textContent = `選択されたカード：「${selectedTarot.name}（${selectedTarot.pos}）」`;
+    }
+    function calcLifePath(dateStr) {
+      let sum = dateStr.replace(/-/g,'').split('').map(Number).reduce((a,b)=>a+b,0);
+      while (sum > 9 && sum !== 11 && sum !== 22 && sum !== 33) {
+        sum = String(sum).split('').map(Number).reduce((a,b)=>a+b,0);
+      }
+      return sum;
+    }
+    function getZodiac(m, d) {
+      const z = [['山羊座',120],['水瓶座',219],['魚座',321],['牡羊座',420],['牡牛座',521],['双子座',622],['蟹座',723],['獅子座',823],['乙女座',923],['天秤座',1024],['蠍座',1123],['射手座',1222],['山羊座',1232]];
+      return z.find(([,max]) => m*100+d < max)[0];
+    }
+    function generateFortune() {
+      const bdate = document.getElementById('f-birthdate').value;
+      if (!bdate) { showToast('生年月日を入力してください'); return; }
+      if (!selectedTarot) { showToast('本日のタロットを1枚引いてください'); return; }
+      const nick = document.getElementById('f-nickname').value.trim();
+      const data = loadData();
+      if (nick) data.nickname = nick;
+      const [,m,d] = bdate.split('-').map(Number);
+      const lp = calcLifePath(bdate);
+      const zodiac = getZodiac(m, d);
+      const seed = (lp + m + d) % 3;
+      const resObj = {
+        birthdate: bdate, lifePath: lp, lifePathText: lifePathDesc[lp] || lifePathDesc[9],
+        distPct: LP_DIST[lp] || 10.0,
+        zodiac, tarot: selectedTarot,
+        scores: { total: selectedTarot.pos==='正位置'?5:4, work: 3+((seed+1)%3), love: 3+((seed+2)%3), social: 4 },
+        date: new Date().toLocaleDateString('ja-JP')
+      };
+      data.fortune = resObj;
+      saveData(data);
+      pushHistory('総合占い', `${zodiac} × 数秘${lp}（約${resObj.distPct}%）`);
+      renderFortuneCertificate(resObj);
+    }
+    function renderFortuneCertificateFromStorage() {
+      const data = loadData();
+      if (data.fortune) {
+        document.getElementById('f-form-card').classList.add('hidden');
+        renderFortuneCertificate(data.fortune);
+      }
+    }
+    function stars(n) { return '<span class="text-[#d97706]">'+'★'.repeat(n)+'</span><span class="text-slate-200">'+'★'.repeat(5-n)+'</span>'; }
+
+    function renderFortuneCertificate(res) {
+      document.getElementById('f-form-card').classList.add('hidden');
+      const container = document.getElementById('f-result');
+      container.classList.remove('hidden');
+      const data = loadData();
+      const sameRatio = formatOneIn(res.distPct || LP_DIST[res.lifePath] || 10.0);
+
+      container.innerHTML = `
+        <div id="f-cert-card" class="certificate-frame rounded-2xl p-6 sm:p-9 mb-6">
+          <div class="flex items-center justify-between border-b border-amber-200 pb-4 mb-6">
+            <div>
+              <div class="text-[11px] font-serif tracking-[0.2em] text-[#d97706] font-bold">YOUR LAB • DIVINATION REPORT</div>
+              <h3 class="text-xl sm:text-2xl font-serif font-bold text-slate-900 mt-0.5">Your Lab診断書（総合占い）</h3>
+            </div>
+            <div class="certificate-badge text-white text-[10px] font-bold px-3 py-1.5 rounded-full tracking-wider">FORTUNE</div>
+          </div>
+
+          <div class="text-center mb-5">
+            <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-[#b45309] text-xs font-bold">
+              <span>同じ結果（ライフパス${res.lifePath}）になった人の割合：</span><span>${sameRatio}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6 text-center">
+            <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+              <div class="text-xs text-[#d97706] font-semibold">ライフパスナンバー</div>
+              <div class="text-3xl font-serif font-bold text-slate-900 mt-1">${res.lifePath}</div>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs text-slate-500 font-semibold">西洋星座</div>
+              <div class="text-2xl font-serif font-bold text-slate-900 mt-1">${res.zodiac}</div>
+              <div class="text-[10px] text-slate-400">全体比 約8.3%</div>
+            </div>
+            <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-100">
+              <div class="text-xs text-[#4f46e5] font-semibold">本日のタロット</div>
+              <div class="text-lg font-serif font-bold text-indigo-900 mt-1">${res.tarot.name}</div>
+              <div class="text-[11px] text-[#4f46e5]">${res.tarot.pos}</div>
+            </div>
+          </div>
+
+          <div class="space-y-3 mb-6">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100"><div class="text-xs font-bold text-slate-500 mb-1">数秘術の本質</div><p class="text-sm text-slate-800">${res.lifePathText}</p></div>
+            <div class="p-4 rounded-xl bg-amber-50/40 border border-amber-200"><div class="text-xs font-bold text-[#d97706] mb-1">タロットからの開運アドバイス</div><p class="text-sm text-slate-800">${res.tarot.msg}</p><div class="text-xs text-slate-600 mt-2">ラッキーカラー：<span class="font-bold text-slate-900">${res.tarot.color}</span></div></div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-sm pt-4 border-t border-slate-200">
+            <div><div class="text-xs text-slate-500 mb-0.5">総合運</div>${stars(res.scores.total)}</div>
+            <div><div class="text-xs text-slate-500 mb-0.5">仕事運</div>${stars(res.scores.work)}</div>
+            <div><div class="text-xs text-slate-500 mb-0.5">恋愛運</div>${stars(res.scores.love)}</div>
+            <div><div class="text-xs text-slate-500 mb-0.5">対人運</div>${stars(res.scores.social)}</div>
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] text-slate-400 pt-4 mt-5 border-t border-slate-100">
+            <span>鑑定対象: ${data.nickname}（${res.date}）</span>
+            <span>Your Lab（ユアラブ） 総合占い</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 justify-center no-print">
+          <button onclick="navigate('stats')" class="px-5 py-2.5 rounded-xl bg-[#d97706] hover:bg-amber-700 text-white text-sm font-semibold">統計データで割合を見る</button>
+          <button onclick="printCertificate('f-cert-card')" class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-sm font-semibold">印刷 / PDF保存</button>
+          <button onclick="copyText('【Your Lab診断書・総合占い】${res.zodiac} × ライフパス${res.lifePath}（${sameRatio}）× タロット:${res.tarot.name}(${res.tarot.pos})')" class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-sm font-semibold">結果のコピー</button>
+          <button onclick="document.getElementById('f-result').classList.add('hidden'); document.getElementById('f-form-card').classList.remove('hidden');" class="px-4 py-2.5 rounded-xl text-slate-500 hover:text-slate-800 text-sm font-medium">もう一度占う</button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. 統計データページの描画
+    // =========================================================================
+    function renderStatsPage() {
+      const data = loadData();
+
+      // ① IQテスト
+      document.getElementById('stats-iq-bell').innerHTML = buildIQBellCurveSVG(data.iq ? data.iq.score : null);
+      document.getElementById('stats-iq-user-badge').innerHTML = data.iq
+        ? `<span class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-[#b45309]">あなた: IQ ${data.iq.score}（上位約${data.iq.topPct}%）</span>`
+        : 'IQテストを受検するとあなたの位置が表示されます';
+
+      const iqBands = [
+        { label: '〜69', pct: 2.3, check: iq => iq < 70 },
+        { label: '70-84', pct: 13.6, check: iq => iq >= 70 && iq <= 84 },
+        { label: '85-99', pct: 34.1, check: iq => iq >= 85 && iq <= 99 },
+        { label: '100-114', pct: 34.1, check: iq => iq >= 100 && iq <= 114 },
+        { label: '115-129', pct: 13.6, check: iq => iq >= 115 && iq <= 129 },
+        { label: '130+', pct: 2.3, check: iq => iq >= 130 }
+      ];
+      document.getElementById('stats-iq-hist').innerHTML = iqBands.map(b => {
+        const isUser = data.iq && b.check(data.iq.score);
+        const h = Math.max(10, Math.round((b.pct / 35) * 100));
+        return `
+          <div class="flex flex-col items-center h-full justify-end">
+            <div class="text-[10px] font-bold ${isUser?'text-[#d97706]':'text-slate-500'} mb-1">${b.pct}%</div>
+            <div class="w-full rounded-t-lg transition-all ${isUser?'bg-gradient-to-t from-[#4f46e5] to-[#d97706] ring-2 ring-amber-300':'bg-indigo-100'}" style="height:${h}%"></div>
+            <div class="text-[10px] sm:text-[11px] font-semibold mt-1.5 ${isUser?'text-[#4f46e5] font-bold':'text-slate-600'}">${b.label}</div>
+          </div>`;
+      }).join('');
+
+      // ② 16タイプ性格診断
+      const userType = data.personality ? data.personality.code : null;
+      document.getElementById('stats-p-user-badge').innerHTML = userType
+        ? `<span class="px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-[#4f46e5]">あなた: ${userType}（約${MBTI_DIST[userType]}%）</span>`
+        : '診断を完了するとあなたのタイプが強調表示されます';
+
+      const sortedTypes = Object.entries(MBTI_DIST).sort((a,b) => b[1] - a[1]);
+      document.getElementById('stats-p-bars').innerHTML = sortedTypes.map(([code, pct]) => {
+        const isUser = code === userType;
+        const w = Math.round((pct / 15) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="${isUser?'font-bold text-[#4f46e5]':'font-semibold text-slate-700'}">
+                ${code}（${typeProfiles[code].name}）${isUser?' ★あなた':''}
+              </span>
+              <span class="${isUser?'font-bold text-[#d97706]':'text-slate-500'}">${pct.toFixed(1)}%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full rounded-full ${isUser?'bg-gradient-to-r from-[#4f46e5] to-[#d97706]':'bg-slate-300'}" style="width:${w}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      // ③ 総合占い（ライフパスナンバー & 12星座）
+      const userLP = data.fortune ? data.fortune.lifePath : null;
+      const userZ = data.fortune ? data.fortune.zodiac : null;
+      document.getElementById('stats-f-user-badge').innerHTML = userLP
+        ? `<span class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-[#b45309]">あなた: 数秘${userLP} / ${userZ}</span>`
+        : '総合占いを完了するとあなたの数値が強調表示されます';
+
+      const lpKeys = [1,2,3,4,5,6,7,8,9,11,22,33];
+      document.getElementById('stats-f-lp-bars').innerHTML = lpKeys.map(k => {
+        const pct = LP_DIST[k];
+        const isUser = userLP === k;
+        const h = Math.max(10, Math.round((pct / 11.5) * 100));
+        return `
+          <div class="flex flex-col items-center h-full justify-end">
+            <div class="text-[9px] font-bold ${isUser?'text-[#d97706]':'text-slate-400'} mb-1">${pct}%</div>
+            <div class="w-full rounded-t-md ${isUser?'bg-gradient-to-t from-[#4f46e5] to-[#d97706] ring-2 ring-amber-300':'bg-amber-200/80'}" style="height:${h}%"></div>
+            <div class="text-[11px] font-bold mt-1 ${isUser?'text-[#4f46e5]':'text-slate-700'}">${k}</div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('stats-f-zodiac-grid').innerHTML = ZODIAC_LIST.map(z => {
+        const isUser = z === userZ;
+        return `<div class="p-2 rounded-lg text-center border text-xs ${isUser?'bg-indigo-50 border-[#4f46e5] text-[#4f46e5] font-bold ring-1 ring-[#d97706]':'bg-slate-50 border-slate-200 text-slate-600'}">${z}<div class="text-[10px] opacity-75">約8.3%</div></div>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // マイページ & リセットモーダル
+    // =========================================================================
+    function renderMyPage() {
+      const data = loadData();
+      document.getElementById('mp-display-name').textContent = data.nickname;
+      const done = (data.iq?1:0)+(data.personality?1:0)+(data.fortune?1:0);
+      const pct = Math.round((done/3)*100);
+      document.getElementById('mp-completion-percent').textContent = `${pct}%`;
+      document.getElementById('mp-completion-bar').style.width = `${pct}%`;
+
+      document.getElementById('mp-card-iq').innerHTML = data.iq
+        ? `<div class="text-xl font-bold text-[#4f46e5]">IQ ${data.iq.score}</div><div class="text-[11px] text-slate-500">上位約${data.iq.topPct}%</div>`
+        : '<span class="text-slate-400">まだ診断されていません</span>';
+      document.getElementById('mp-btn-iq').textContent = data.iq ? 'Your Lab診断書を開く' : 'テストを受ける';
+
+      document.getElementById('mp-card-personality').innerHTML = data.personality
+        ? `<div class="text-xl font-bold text-slate-900">${data.personality.code}</div><div class="text-[11px] text-slate-500">${data.personality.profile.name}（約${MBTI_DIST[data.personality.code]}%）</div>`
+        : '<span class="text-slate-400">まだ診断されていません</span>';
+      document.getElementById('mp-btn-personality').textContent = data.personality ? 'Your Lab診断書を開く' : '診断を受ける';
+
+      document.getElementById('mp-card-fortune').innerHTML = data.fortune
+        ? `<div class="text-base font-bold text-[#d97706]">${data.fortune.zodiac} / 数秘${data.fortune.lifePath}</div><div class="text-[11px] text-slate-500">タロット：${data.fortune.tarot.name}</div>`
+        : '<span class="text-slate-400">まだ鑑定されていません</span>';
+      document.getElementById('mp-btn-fortune').textContent = data.fortune ? 'Your Lab診断書を開く' : '占いを始める';
+
+      const tEl = document.getElementById('mp-summary-title');
+      const dEl = document.getElementById('mp-summary-desc');
+      if (done === 0) {
+        tEl.textContent = 'まだ診断が登録されていません';
+        dEl.textContent = '「IQテスト」「16タイプ性格診断」「総合占い」を完了すると、あなただけの統合ポートレートがここに生成されます。';
+      } else if (done === 3) {
+        tEl.textContent = `推定IQ ${data.iq.score} × ${data.personality.code}（${data.personality.profile.name}） × 数秘${data.fortune.lifePath}`;
+        dEl.textContent = `${data.nickname}さんは、世界想定分布で上位約${data.iq.topPct}%の思考力と「${data.personality.profile.name}（約${MBTI_DIST[data.personality.code]}%）」の強みを持ち合わせています。さらに数秘${data.fortune.lifePath}・${data.fortune.zodiac}の性質が加わり、タロット「${data.fortune.tarot.name}」が次の一歩を後押ししています。`;
+      } else {
+        const parts = [];
+        if (data.iq) parts.push(`推定IQ ${data.iq.score}`);
+        if (data.personality) parts.push(`${data.personality.code}（${data.personality.profile.name}）`);
+        if (data.fortune) parts.push(`数秘${data.fortune.lifePath}`);
+        tEl.textContent = parts.join(' × ');
+        dEl.textContent = `あと ${3-done} つの診断を完了すると、知性・性格・運勢を掛け合わせた統合ポートレートが完成します。`;
+      }
+
+      const histDiv = document.getElementById('mp-history-list');
+      histDiv.innerHTML = data.history.length > 0
+        ? data.history.map(h => `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 py-1.5 border-b border-slate-100 last:border-0"><div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">${h.type}</span><span class="text-slate-800">${h.summary}</span></div><span class="text-[11px] text-slate-400 font-mono">${h.date}</span></div>`).join('')
+        : '<p class="text-slate-400">まだ履歴はありません。</p>';
+    }
+
+    function openSavedCert(type) {
+      const data = loadData();
+      navigate(type);
+      if (data[type]) {
+        if (type==='iq') renderIQCertificateFromStorage();
+        if (type==='personality') renderPersonalityCertificateFromStorage();
+        if (type==='fortune') renderFortuneCertificateFromStorage();
+      }
+    }
+    function toggleNicknameEdit() {
+      const box = document.getElementById('mp-edit-box');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) document.getElementById('mp-nickname-input').value = loadData().nickname;
+    }
+    function saveNickname() {
+      const val = document.getElementById('mp-nickname-input').value.trim();
+      if (!val) return;
+      const data = loadData();
+      data.nickname = val;
+      saveData(data);
+      document.getElementById('mp-edit-box').classList.add('hidden');
+      renderMyPage();
+      showToast('ニックネームを更新しました');
+    }
+    function openResetModal() { document.getElementById('reset-modal').classList.remove('hidden'); }
+    function closeResetModal() { document.getElementById('reset-modal').classList.add('hidden'); }
+    function executeResetAllData() {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(USED_MBTI_KEY);
+      closeResetModal();
+      updateGlobalBadges();
+      updatePoolStatusUI();
+      renderMyPage();
+      showToast('すべての診断データと出題履歴をリセットしました');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      navigate('home');
+    });
+  </script>
+</body>
+</html>
